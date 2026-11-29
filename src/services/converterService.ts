@@ -1,4 +1,4 @@
-import { bytesToHex } from "@/lib/binary/hex";
+import { bytesToHex, hexToBytes } from "@/lib/binary/hex";
 import { initializeEncoding } from "@/lib/encoding/encodingInitializer";
 import { resolveEncodingEngine } from "@/lib/encoding/encodingResolver";
 import { createConversionError } from "@/lib/utils/errorHandler";
@@ -28,30 +28,44 @@ export function convert(request: ConvertRequest): ConvertResponse {
         return failedResponse(validationErrors);
     }
 
-    let sourceEngine;
-    try {
-        sourceEngine = resolveEncodingEngine(request.sourceEncoding, "encode");
-    } catch (error) {
-        return failedResponse([
-            createConversionError(
-                "SOURCE_ENGINE_UNAVAILABLE",
-                error,
-                "変換元の文字コードエンジンを利用できません。",
-            ),
-        ]);
-    }
-
     let sourceBytes: Uint8Array;
-    try {
-        sourceBytes = sourceEngine.encode(request.input, request.sourceEncoding);
-    } catch (error) {
-        return failedResponse([
-            createConversionError(
-                "ENCODE_FAILED",
-                error,
-                "入力を変換元の文字コードでエンコードできませんでした。",
-            ),
-        ]);
+    if (request.inputMode === "hex") {
+        try {
+            sourceBytes = hexToBytes(request.hexInput);
+        } catch (error) {
+            return failedResponse([
+                createConversionError(
+                    "INVALID_HEX",
+                    error,
+                    "HEX入力が不正です。",
+                ),
+            ]);
+        }
+    } else {
+        let sourceEngine;
+        try {
+            sourceEngine = resolveEncodingEngine(request.sourceEncoding, "encode");
+        } catch (error) {
+            return failedResponse([
+                createConversionError(
+                    "SOURCE_ENGINE_UNAVAILABLE",
+                    error,
+                    "変換元の文字コードエンジンを利用できません。",
+                ),
+            ]);
+        }
+
+        try {
+            sourceBytes = sourceEngine.encode(request.input, request.sourceEncoding);
+        } catch (error) {
+            return failedResponse([
+                createConversionError(
+                    "ENCODE_FAILED",
+                    error,
+                    "入力を変換元の文字コードでエンコードできませんでした。",
+                ),
+            ]);
+        }
     }
 
     let targetEngine;

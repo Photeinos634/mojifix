@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addBOM, detectBOM, removeBOM } from "@/lib/binary/bom";
+import { addBOM, analyzeBOM, detectBOM, removeBOM } from "@/lib/binary/bom";
 import { concatBytes, copyBytes, equalBytes } from "@/lib/binary/byteUtils";
 import { bytesToHex, hexToBytes } from "@/lib/binary/hex";
 import { convertNewlines, countNewlines, detectNewline } from "@/lib/binary/newline";
@@ -30,6 +30,18 @@ describe("binary utilities", () => {
         expect(removeBOM(withBom)).toEqual(bytes);
         expect(detectBOM(new Uint8Array([0xff, 0xfe, 0x00, 0x00]))?.encoding)
             .toBe("UTF-32LE");
+    });
+
+    it("keeps the original BOM bytes separate from content bytes", () => {
+        const original = new Uint8Array([0xef, 0xbb, 0xbf, 0x41, 0x42]);
+        const analysis = analyzeBOM(original);
+
+        expect(analysis.hasBOM).toBe(true);
+        expect(analysis.bom?.encoding).toBe("UTF-8");
+        expect(analysis.contentOffset).toBe(3);
+        expect(analysis.contentBytes).toEqual(new Uint8Array([0x41, 0x42]));
+        expect(original).toEqual(new Uint8Array([0xef, 0xbb, 0xbf, 0x41, 0x42]));
+        expect(analysis.contentBytes).not.toBe(original);
     });
 
     it("copies, concatenates, and compares byte arrays", () => {

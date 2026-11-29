@@ -78,4 +78,30 @@ describe("converterService", () => {
             "TARGET_ENCODING_REQUIRED",
         ]);
     });
+
+    it("decodes an edited HEX byte sequence directly", () => {
+        const response = convert({
+            inputMode: "hex",
+            hexInput: "82 A0",
+            targetEncoding: "EUC-JP",
+        });
+
+        expect(response.success).toBe(true);
+        expect(response.sourceBytes).toEqual(new Uint8Array([0x82, 0xa0]));
+        expect(response.hex).toBe("82 A0");
+    });
+
+    it("returns a common error for invalid HEX without partial results", () => {
+        const response = convert({
+            inputMode: "hex",
+            hexInput: "82G0",
+            targetEncoding: "UTF-8",
+        });
+
+        expect(response.success).toBe(false);
+        expect(response.output).toBeNull();
+        expect(response.sourceBytes).toBeNull();
+        expect(response.hex).toBeNull();
+        expect(response.errors[0]?.code).toBe("INVALID_HEX");
+    });
 });

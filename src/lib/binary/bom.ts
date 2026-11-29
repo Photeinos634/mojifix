@@ -47,3 +47,29 @@ export function removeBOM(bytes: Uint8Array): Uint8Array {
     const bom = detectBOM(bytes);
     return bom ? bytes.slice(bom.bytes.length) : copyBytes(bytes);
 }
+
+export interface BOMAnalysis {
+    hasBOM: boolean;
+    bom: BOMInfo | null;
+    contentOffset: number;
+    contentBytes: Uint8Array;
+}
+
+export function analyzeBOM(bytes: Uint8Array): BOMAnalysis {
+    const bom = detectBOM(bytes);
+    if (!bom) {
+        return {
+            hasBOM: false,
+            bom: null,
+            contentOffset: 0,
+            contentBytes: copyBytes(bytes),
+        };
+    }
+
+    return {
+        hasBOM: true,
+        bom,
+        contentOffset: bom.bytes.length,
+        contentBytes: copyBytes(bytes.slice(bom.bytes.length)),
+    };
+}
