@@ -101,23 +101,14 @@ export function useConverter() {
             setRepairCandidates([]);
             setBomAnalysis(null);
             if (inputMode === "hex") {
-                setBomAnalysis(analyzeBOM(hexToBytes(hexInput)));
-                setResult(convert({ inputMode: "hex", hexInput, targetEncoding }));
+                const response = convert({ inputMode: "hex", hexInput, targetEncoding });
+                setResult(response);
+                if (!response.errors.some((error) => error.code === "INVALID_HEX")) {
+                    setBomAnalysis(analyzeBOM(hexToBytes(hexInput)));
+                }
             } else {
                 setResult(convert({ inputMode: "text", input, sourceEncoding, targetEncoding }));
             }
-        } catch (error) {
-            setResult({
-                success: false,
-                output: null,
-                sourceBytes: null,
-                hex: null,
-                errors: [{
-                    code: "INVALID_HEX",
-                    message: error instanceof Error ? error.message : "HEX入力が不正です。",
-                }],
-                warnings: [],
-            });
         } finally {
             setIsConverting(false);
         }

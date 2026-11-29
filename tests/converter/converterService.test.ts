@@ -79,16 +79,55 @@ describe("converterService", () => {
         ]);
     });
 
+    it("decodes HEX bytes directly through convertFromHex", () => {
+        initializeEncoding();
+        const bytes = resolveEncodingEngine("UTF-8", "encode")
+            .encode("こんにちは", "UTF-8");
+        const hex = bytesToHex(bytes);
+        const response = convertFromHex(hex, "UTF-8");
+
+        expect(response.success).toBe(true);
+        expect(response.sourceBytes).toEqual(bytes);
+        expect(response.hex).toBe(hex);
+        expect(response.output).toBe("こんにちは");
+        expect(response.errors).toEqual([]);
+    });
+
+    it("accepts whitespace and newlines in convertFromHex input", () => {
+        const response = convertFromHex("41 42\n43\t44", "UTF-8");
+
+        expect(response.success).toBe(true);
+        expect(response.sourceBytes).toEqual(
+            new Uint8Array([0x41, 0x42, 0x43, 0x44]),
+        );
+        expect(response.output).toBe("ABCD");
+    });
+
+    it("rejects invalid convertFromHex input before decoding", () => {
+        initializeEncoding();
+        const engine = resolveEncodingEngine("UTF-8", "decode");
+        const decodeSpy = vi.spyOn(engine, "decode");
+        const response = convertFromHex("GG", "UTF-8");
+
+        expect(response.success).toBe(false);
+        expect(response.errors[0]?.code).toBe("INVALID_HEX_INPUT");
+        expect(response.sourceBytes).toBeNull();
+        expect(decodeSpy).not.toHaveBeenCalled();
+
+        decodeSpy.mockRestore();
+    });
+
     it("decodes an edited HEX byte sequence directly", () => {
         const response = convert({
             inputMode: "hex",
-            hexInput: "82 A0",
+            hexInput: "A4 A2",
             targetEncoding: "EUC-JP",
         });
 
         expect(response.success).toBe(true);
-        expect(response.sourceBytes).toEqual(new Uint8Array([0x82, 0xa0]));
-        expect(response.hex).toBe("82 A0");
+        expect(response.output).toBe("あ");
+        expect(response.sourceBytes).toEqual(new Uint8Array([0xa4, 0xa2]));
+        expect(response.hex).toBe("A4 A2");
     });
 
     it("returns a common error for invalid HEX without partial results", () => {
