@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it, vi } from "vitest";
 import { bytesToHex } from "@/lib/binary/hex";
 import { initializeEncoding } from "@/lib/encoding/encodingInitializer";
 import { resolveEncodingEngine } from "@/lib/encoding/encodingResolver";
-import { convert } from "@/services/converterService";
+import { convert, convertFromHex } from "@/services/converterService";
 
 describe("converterService", () => {
     it("reinterprets the exact source bytes using the target encoding", () => {
