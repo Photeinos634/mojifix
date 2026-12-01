@@ -42,6 +42,16 @@ body {
         "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
     font-size: 15px;
     -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-content {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    justify-content: center;
 }
 
 button,
@@ -270,6 +280,10 @@ summary:focus-visible {
     gap: 16px;
 }
 
+.encoding-controls--hex {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .select-field {
     display: flex;
     flex-direction: column;
@@ -495,6 +509,151 @@ summary:focus-visible {
     overflow-wrap: anywhere;
 }
 
+.result-panel {
+    display: grid;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.card {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #e2e7ef;
+    border-radius: 11px;
+    background: #fff;
+}
+
+.card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.card__title {
+    margin: 0;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.card__description {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.field-label {
+    display: block;
+    margin: 16px 0 8px;
+    color: #6f7a8a;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.input-area,
+.output-area {
+    width: 100%;
+    min-height: 146px;
+    display: block;
+    padding: 16px 18px;
+    resize: vertical;
+    border: 1px solid #dfe5ee;
+    border-radius: 11px;
+    color: var(--ink);
+    background: #fbfcfe;
+    font-size: 15px;
+    line-height: 1.75;
+}
+
+.input-area:focus {
+    border-color: #9aaeff;
+    outline: none;
+    box-shadow: 0 0 0 4px rgb(66 104 232 / 9%);
+}
+
+.output-area {
+    resize: vertical;
+}
+
+.button {
+    min-height: 40px;
+    padding: 8px 13px;
+    border: 1px solid #dfe5ee;
+    border-radius: 8px;
+    color: #435168;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.button--secondary {
+    color: #59677a;
+    background: #fff;
+}
+
+.button.convert-button {
+    border: 0;
+    color: #fff;
+    background: linear-gradient(110deg, #5276ef, #4268e8);
+    box-shadow: 0 7px 15px rgb(66 104 232 / 22%);
+    font-size: 14px;
+}
+
+.button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.copy-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.hex-value {
+    max-height: 140px;
+    margin: 0;
+    overflow: auto;
+    color: #4b5c73;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.message-list {
+    display: grid;
+    gap: 8px;
+}
+
+.message {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.message--error {
+    color: #a53d33;
+}
+
+.message--warning {
+    color: #8a641c;
+}
+
+.reset-button {
+    display: block;
+    margin: 14px 0 0 auto;
+    padding: 7px 0;
+    border: 0;
+    color: var(--muted);
+    background: transparent;
+    font-size: 12px;
+}
+
 .page-footnote {
     margin: 14px 0 0;
     color: #8b95a3;
@@ -579,6 +738,10 @@ summary:focus-visible {
     .encoding-controls {
         grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
         gap: 8px;
+    }
+
+    .encoding-controls--hex {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .swap-button {

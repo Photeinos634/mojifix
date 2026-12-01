@@ -20,7 +20,7 @@ export function EncodingSelector({
     );
 
     return (
-        <label>
+        <label className="select-field">
             <span className="field-label">{label}</span>
             <select
                 className="encoding-select"

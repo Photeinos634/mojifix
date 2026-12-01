@@ -1,206 +1,218 @@
-import Link from "next/link";
+"use client";
 
-const encodings = [
-    "UTF-8",
-    "Shift_JIS",
-    "EUC-JP",
-    "ISO-2022-JP",
-    "UTF-16 LE",
-    "UTF-16 BE",
-];
+import { useEffect } from "react";
+import { ConversionResult } from "@/components/converter/ConversionResult";
+import { ConvertButton } from "@/components/converter/ConvertButton";
+import { EncodingSelector } from "@/components/converter/EncodingSelector";
+import { TextInput } from "@/components/editor/TextInput";
+import { useClipboard } from "@/hooks/useClipboard";
+import { useConverter } from "@/hooks/useConverter";
 
 export default function Home() {
-return (
-        <div className="site-shell">
-            <header className="site-header">
-                <Link className="brand" href="/" aria-label="MojiFix ホーム">
-                    <span className="brand-mark" aria-hidden="true">
-                        M&gt;
-                    </span>
-                    <span className="brand-name">MojiFix</span>
-                </Link>
-                <span className="header-note">
-                    DIRECT WEB TOOL　/　文字コード変換・文字化け確認
-                </span>
-                <span className="privacy-badge">
-                    <span className="status-lamp" aria-hidden="true" />
-                    UI PREVIEW
-                </span>
-            </header>
+    const {
+        input,
+        setInput,
+        inputMode,
+        setInputMode,
+        hexInput,
+        setHexInput,
+        sourceEncoding,
+        setSourceEncoding,
+        targetEncoding,
+        setTargetEncoding,
+        result,
+        isConverting,
+        encodings,
+        convert,
+        reset,
+    } = useConverter();
+    const { copy, error: copyError } = useClipboard();
+    const output = result?.output;
+    const hex = result?.hex;
 
-            <main className="page-main">
-                <section className="intro" aria-labelledby="page-title">
-                    <p className="eyebrow">MOJIFIX　文字コード修正室</p>
-                    <h1 id="page-title">文字化けを、読みやすい文字に。</h1>
-                    <p className="intro-copy">
-                        文字コードの違いで読めなくなった文章を、ここでチェック。
-                    </p>
-                    <div className="welcome-banner" aria-label="MojiFix">
-                        <span>★</span>
-                        <strong>ようこそ MojiFix へ</strong>
-                        <span>★</span>
+
+    useEffect(() => {
+        if (encodings.length === 0) {
+            return;
+        }
+
+        if (!sourceEncoding) {
+            const defaultSource = encodings.find(
+                (encoding) => encoding.id.toUpperCase() === "WINDOWS-31J",
+            );
+            setSourceEncoding(defaultSource?.id ?? encodings[0].id);
+        }
+        if (!targetEncoding) {
+            const defaultTarget = encodings.find(
+                (encoding) => encoding.id.toUpperCase() === "UTF-8",
+            );
+            setTargetEncoding(defaultTarget?.id ?? encodings[0].id);
+        }
+    }, [encodings, setSourceEncoding, setTargetEncoding, sourceEncoding, targetEncoding]);
+
+    const swapEncodings = (): void => {
+        setSourceEncoding(targetEncoding);
+        setTargetEncoding(sourceEncoding);
+    };
+
+    return (
+        <div className="page-main">
+            <section className="intro" aria-labelledby="page-title">
+                <p className="eyebrow">MOJIFIX　文字コード修正室</p>
+                <h1 id="page-title">文字化けを、読みやすい文字に。</h1>
+                <p className="intro-copy">
+                    文字コードの違いで読めなくなった文章を、ここでチェック。
+                </p>
+            </section>
+
+            <section className="converter-card" aria-label="文字化け修正">
+                <div className="section-heading" id="input">
+                    <div>
+                        <span className="step-label">01 / INPUT</span>
+                        <h2>変換するデータを入力</h2>
                     </div>
-                </section>
+                    <button
+                        className="text-button"
+                        type="button"
+                        onClick={() => {
+                            setInput("縺薙ｓ縺ｫ縺｡縺ｯ");
+                            setInputMode("text");
+                        }}
+                    >
+                        サンプルを試す <span aria-hidden="true">★</span>
+                    </button>
+                </div>
 
-                <div className="workspace-grid">
-                    <aside className="retro-sidebar" aria-label="ページメニュー">
-                        <h2 className="sidebar-heading">TOOLS MENU</h2>
-                        <nav className="sidebar-menu">
-                            <a href="#input">≫ 文字化け文章</a>
-                            <a href="#encoding">≫ 文字コード選択</a>
-                            <a href="#result">≫ 変換結果</a>
-                            <a href="#hex">≫ HEX表示</a>
-                        </nav>
-                        <div className="sidebar-note">
-                            <span className="sidebar-note-title">お知らせ</span>
-                            <p>MojiFix UI preview</p>
-                            <span className="sidebar-stars" aria-hidden="true">
-                                ★ ★ ★
-                            </span>
-                        </div>
-                    </aside>
+                <div className="mode-switch" role="group" aria-label="入力モード">
+                    <button
+                        type="button"
+                        aria-pressed={inputMode === "text"}
+                        onClick={() => setInputMode("text")}
+                    >
+                        テキスト
+                    </button>
+                    <button
+                        type="button"
+                        aria-pressed={inputMode === "hex"}
+                        onClick={() => setInputMode("hex")}
+                    >
+                        HEX入力
+                    </button>
+                </div>
 
-                    <section className="converter-card" aria-label="文字化け修正">
-                        <div className="section-heading" id="input">
-                            <div>
-                                <span className="step-label">01 / INPUT</span>
-                                <h2>文字化けした文章を入力</h2>
-                            </div>
-                            <button className="text-button" type="button">
-                                サンプルを試す <span aria-hidden="true">★</span>
-                            </button>
-                        </div>
-
-                        <label className="sr-only" htmlFor="source-text">
-                            文字化けした文章
-                        </label>
-                        <textarea
-                            id="source-text"
-                            className="text-input"
-                            placeholder={
-                                "ここに文字化けした文章を貼り付けてください\n例：縺薙ｓ縺ｫ縺｡縺ｯ"
-                            }
-                            spellCheck={false}
-                        />
+                {inputMode === "text" ? (
+                    <>
+                        <TextInput value={input} onChange={setInput} />
                         <div className="input-meta">
-                            <span>文章を入力してください</span>
-                            <span>0 文字</span>
+                            <span>変換元の文字コードでバイト列を作成します</span>
+                            <span>{input.length} 文字</span>
                         </div>
+                    </>
+                ) : (
+                    <div className="hex-editor">
+                        <label htmlFor="hex-input">HEXバイト列</label>
+                        <p className="advanced-help">
+                            空白や改行で区切れます。入力内容は変換時に検証されます。
+                        </p>
+                        <textarea
+                            id="hex-input"
+                            className="advanced-hex-input"
+                            value={hexInput}
+                            onChange={(event) => setHexInput(event.currentTarget.value)}
+                            spellCheck={false}
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            placeholder="例: E3 81 93"
+                        />
+                    </div>
+                )}
 
-                        <div className="encoding-section" id="encoding">
-                            <div className="section-heading encoding-heading">
-                                <div>
-                                    <span className="step-label">
-                                        02 / ENCODING
-                                    </span>
-                                    <h2>文字コードを選択</h2>
-                                </div>
-                                <span className="encoding-hint">
-                                    Shift_JIS → UTF-8
-                                </span>
-                            </div>
+                <div className="encoding-section" id="encoding">
+                    <div className="section-heading encoding-heading">
+                        <div>
+                            <span className="step-label">02 / ENCODING</span>
+                            <h2>文字コードを選択</h2>
+                        </div>
+                    </div>
 
-                            <div className="encoding-controls">
-                                <label className="select-field">
-                                    <span>変換元</span>
-                                    <select defaultValue="Shift_JIS">
-                                        {encodings.map((encoding) => (
-                                            <option key={encoding}>
-                                                {encoding}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </label>
+                    <div
+                        className={`encoding-controls${inputMode === "hex" ? " encoding-controls--hex" : ""}`}
+                    >
+                        {inputMode === "text" && (
+                            <>
+                                <EncodingSelector
+                                    label="変換元"
+                                    value={sourceEncoding}
+                                    encodings={encodings}
+                                    operation="encode"
+                                    onChange={setSourceEncoding}
+                                />
                                 <button
                                     className="swap-button"
                                     type="button"
                                     aria-label="変換元と変換先を入れ替える"
                                     title="変換元と変換先を入れ替え"
+                                    onClick={swapEncodings}
                                 >
                                     ⇄
                                 </button>
-                                <label className="select-field">
-                                    <span>変換先</span>
-                                    <select defaultValue="UTF-8">
-                                        {encodings.map((encoding) => (
-                                            <option key={encoding}>
-                                                {encoding}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </label>
-                            </div>
+                            </>
+                        )}
+                        <EncodingSelector
+                            label="変換先"
+                            value={targetEncoding}
+                            encodings={encodings}
+                            operation="decode"
+                            onChange={setTargetEncoding}
+                        />
+                    </div>
 
-                            <button className="convert-button" type="button">
-                                <span
-                                    className="convert-icon"
-                                    aria-hidden="true"
-                                >
-                                    ✦
-                                </span>
-                                文字化けを修正する
-                                <span
-                                    className="button-arrow"
-                                    aria-hidden="true"
-                                >
-                                    →
-                                </span>
-                            </button>
-                        </div>
-
-                        <section
-                            className="result-section"
-                            id="result"
-                            aria-labelledby="result-title"
-                        >
-                            <div className="result-heading">
-                                <div>
-                                    <span className="step-label">
-                                        03 / RESULT
-                                    </span>
-                                    <h2 id="result-title">変換結果</h2>
-                                </div>
-                                <button
-                                    className="copy-button"
-                                    type="button"
-                                    disabled
-                                >
-                                    結果をコピー
-                                </button>
-                            </div>
-
-                            <div className="result-box">
-                                <span className="empty-result">
-                                    変換結果がここに表示されます
-                                </span>
-                            </div>
-
-                            <details className="hex-details" id="hex">
-                                <summary>
-                                    <span>HEX表示</span>
-                                    <span className="hex-summary-hint">
-                                        変換したバイト列を確認
-                                    </span>
-                                </summary>
-                                <div className="hex-content">
-                                    <span className="empty-result">
-                                        HEX表示は変換後に確認できます
-                                    </span>
-                                </div>
-                            </details>
-                        </section>
-                    </section>
+                    <ConvertButton
+                        onClick={convert}
+                        loading={isConverting}
+                    >
+                        文字化けを修正する
+                    </ConvertButton>
                 </div>
 
-                <p className="page-footnote">
-                    ※ UI プレビュー：ボタンを押しても変換は行われません。
-                </p>
-            </main>
-
-            <footer className="site-footer">
-                <span>★ MojiFix　文字コード変換ツール ★</span>
-                <span>WELCOME TO OUR WEB SITE</span>
-            </footer>
-</div>
-);
+                <section
+                    className="result-section"
+                    id="result"
+                    aria-label="変換結果"
+                >
+                    <ConversionResult
+                        output={output ?? null}
+                        hex={hex ?? null}
+                        errors={result?.errors ?? []}
+                        warnings={result?.warnings ?? []}
+                        onCopyOutput={
+                            output === null || output === undefined
+                                ? undefined
+                                : () => void copy(output)
+                        }
+                        onCopyHex={
+                            hex === null || hex === undefined
+                                ? undefined
+                                : () => void copy(hex)
+                        }
+                    />
+                    {copyError && (
+                        <p className="message message--error" role="alert">
+                            {copyError}
+                        </p>
+                    )}
+                    <button
+                        className="reset-button"
+                        type="button"
+                        onClick={reset}
+                    >
+                        入力をリセット
+                    </button>
+                </section>
+            </section>
+            <p className="page-footnote">
+                入力データはブラウザー内で処理され、サーバーには送信されません。
+            </p>
+        </div>
+    );
 }
