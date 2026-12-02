@@ -49,6 +49,12 @@ export type AnalysisStatus = "idle" | "loading" | "success" | "error";
 export type BOMAction = "preserve" | "remove" | "add";
 export type BOMActionStatus = "idle" | "loading" | "success" | "error";
 
+export interface AnalysisState<T> {
+    status: AnalysisStatus;
+    result: T | null;
+    error: string | null;
+}
+
 export interface HexValidationResult {
     isValid: boolean;
     hasBytes: boolean;

@@ -3,9 +3,39 @@ import { addBOM, analyzeBOM, detectBOM, removeBOM } from "@/lib/binary/bom";
 import { concatBytes, copyBytes, equalBytes } from "@/lib/binary/byteUtils";
 import { bytesToHex, hexToBytes } from "@/lib/binary/hex";
 import { convertNewlines, countNewlines, detectNewline } from "@/lib/binary/newline";
+import { validateHexInput } from "@/lib/utils/validation";
 
 describe("binary utilities", () => {
     describe("HEX conversion", () => {
+        it("validates complete byte pairs and common whitespace", () => {
+            expect(validateHexInput(" E3\n81\t93 ")).toEqual({
+                isValid: true,
+                hasBytes: true,
+                error: null,
+                byteCount: 3,
+            });
+        });
+
+        it("distinguishes invalid characters, odd digits, and empty input", () => {
+            expect(validateHexInput("E3 8G")).toMatchObject({
+                isValid: false,
+                hasBytes: false,
+                error: "invalid-character",
+            });
+            expect(validateHexInput("ABC")).toMatchObject({
+                isValid: false,
+                hasBytes: false,
+                error: "odd-length",
+                byteCount: 1,
+            });
+            expect(validateHexInput(" \n")).toEqual({
+                isValid: true,
+                hasBytes: false,
+                error: null,
+                byteCount: 0,
+            });
+        });
+
         it("converts bytes to uppercase spaced HEX and back", () => {
             const bytes = new Uint8Array([0x00, 0xab, 0xff]);
 

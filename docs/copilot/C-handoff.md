@@ -4,7 +4,7 @@
 
 C担当として、文字コードEngineとUIをつなぐApplication Logicを実装した。文字コード処理そのものはB担当のEngineを利用し、`docs/interfaces.md` の共通APIを維持する。
 
-現在のトップページは文字コードの再解釈、HEX表示、変換結果とHEXのコピーに接続済み。Unicode解析・Platform互換性のService/Hookも実装済みだが、トップページの解析UIにはまだ接続していない。
+現在のトップページは文字コードの再解釈、HEX表示、変換結果とHEXのコピー、自動判定、修復候補、BOM操作に接続済み。`AnalysisPanel` はUnicode解析、正規化、改行処理、Platform設定例との互換性比較を表示する。
 
 ## 2. 実装内容
 

@@ -417,34 +417,29 @@ export function detectEncoding(
     const best = evidence[0];
     const second = evidence[1];
 
-    if (
+    const isReliable = !(
         best.confidence < 0.85 ||
         (second !== undefined &&
             best.confidence - second.confidence < 0.15)
-    ) {
+    );
+
+    if (!isReliable) {
         warnings.push(
             warning(
                 "AMBIGUOUS_ENCODING",
-                "複数の文字コードが候補となるか、判定根拠が十分でないため特定できませんでした。",
+                "文字コードは特定できませんでした。以下は信頼度順の推定候補です。",
             ),
         );
-
-        return {
-            candidates: [],
-            detectedBOM: null,
-            isReliable: false,
-            warnings,
-        };
     }
 
     return {
-        candidates: [{
-            encoding: best.encoding,
-            confidence: best.confidence,
-            reason: best.reason,
-        }],
+        candidates: evidence.map((candidate) => ({
+            encoding: candidate.encoding,
+            confidence: candidate.confidence,
+            reason: candidate.reason,
+        })),
         detectedBOM: null,
-        isReliable: true,
+        isReliable,
         warnings,
     };
 }

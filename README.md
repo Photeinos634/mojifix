@@ -7,9 +7,15 @@ MojiFixは、文字列を指定した文字コードでバイト列に変換し�
 ### 画面から利用できる機能
 
 - テキスト入力と文字コード選択
+- HEX入力モード、空白・改行対応、入力中の不正文字・奇数桁検証
 - バイト列の再解釈とHEX表示
 - 変換結果・HEXのクリップボードコピー
 - 入力、未対応文字コード、エンコード・デコード失敗の表示
+- 文字コード自動判定候補と複数の修復候補
+- BOMの検出・保持・除去・追加
+- Unicodeコードポイント、互換文字、異体字セレクタ、サロゲート解析
+- Unicode正規化と改行コードの検出・変換
+- Windows・macOS・iOSの代表的な設定例を用いた互換性比較
 
 ### 登録済み文字コード
 
@@ -29,31 +35,14 @@ MojiFixは、文字列を指定した文字コードでバイト列に変換し�
 - Unicodeコードポイント、互換文字、異体字セレクタ、サロゲートの解析サービス
 - 文字コード・改行・正規化の設定例を用いた互換性解析サービス
 
-解析サービスやHookは実装済みですが、これらの解析機能は現在のメイン画面にはまだ接続されていません。コンポーネントの雛形があることも、画面機能が完成していることを意味しません。
+これらの解析・追加機能は、対応文字コードの既存RegistryとServiceを使用してブラウザー内で動作します。自動判定・修復候補は推定であり、結果の正しさを保証しません。OS設定比較は代表例であり、実際のOS標準動作を示すものではありません。
 
-### 追加機能の仕様策定対象
+### 将来の拡張
 
-現在、次の機能は実装ではなく仕様策定段階です。
-
-- 文字コード自動判定
-- 複数修復候補
-- BOM判定
-- HEX入力・HEX編集
-
-設計上のAPI案とA/B/C担当への機能分解は、以下の担当別仕様を参照してください。
-
-- [A担当: 自動判定UI](./docs/development/A-auto-encoding-detection.md)
-- [B担当: 自動判定エンジン](./docs/development/B-auto-encoding-detection.md)
-- [C担当: 自動判定統合](./docs/development/C-auto-encoding-detection.md)
-- [A担当: 修復候補UI](./docs/development/A-multiple-repair-candidates.md)
-- [B担当: 修復候補エンジン](./docs/development/B-multiple-repair-candidates.md)
-- [C担当: 修復候補統合](./docs/development/C-multiple-repair-candidates.md)
-- [A担当: BOM判定UI](./docs/development/A-bom-detection.md)
-- [B担当: BOM判定エンジン](./docs/development/B-bom-detection.md)
-- [C担当: BOM判定統合](./docs/development/C-bom-detection.md)
-- [A担当: HEX入力・編集UI](./docs/development/A-hex-input-edit.md)
-- [B担当: HEXバイト処理](./docs/development/B-hex-input-edit.md)
-- [C担当: HEX入力統合](./docs/development/C-hex-input-edit.md)
+- ファイル読み込み・解析
+- 通常のトランスコード機能
+- Registry外の追加文字コード
+- OSの実動作を自動取得する機能
 
 ## 変換仕様
 
@@ -95,11 +84,11 @@ npm run dev
 ```bash
 npm run typecheck
 npm run lint
-npx vitest run
+npm test
 npm run build
 ```
 
-本プロジェクトには独立した `test` npm script はありません。テスト対象は [vitest.config.ts](./vitest.config.ts) に定義されています。
+テスト対象は [vitest.config.ts](./vitest.config.ts) に定義されています。
 
 ## 主なディレクトリ
 

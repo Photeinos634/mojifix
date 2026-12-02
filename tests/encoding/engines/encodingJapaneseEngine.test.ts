@@ -17,6 +17,23 @@ describe("EncodingJapaneseEngine", () => {
     expect(engine.decode(encoded, "UTF-8")).toBe(original);
   });
 
+  it("不正なUTF-8バイト列を標準の置換文字でデコードする", () => {
+    const bytes = new Uint8Array([
+      0x82, 0xb1, 0x82, 0xf1, 0x82, 0xc9, 0x82, 0xbf, 0x82, 0xcd,
+    ]);
+
+    expect(engine.decode(bytes, "UTF-8")).toBe(
+      new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes),
+    );
+    expect(engine.decode(bytes, "UTF-8")).not.toBe("\u{42242}\u0340");
+  });
+
+  it("UTF-8 BOMはデコード結果に保持する", () => {
+    const bytes = new Uint8Array([0xef, 0xbb, 0xbf, 0x41]);
+
+    expect(engine.decode(bytes, "UTF-8")).toBe("\uFEFFA");
+  });
+
   it("Windows-31Jで日本語を処理できる", () => {
     const original = "こんにちは";
     const encoded = engine.encode(original, "Windows-31J");

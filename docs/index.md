@@ -3,6 +3,8 @@
 - [Project specification](./specification.md)
 - [System design](./design.md)
 - [Shared interfaces](./interfaces.md)
+- [A担当 UIテスト報告](./test/A-test-20261201.md)
+- [UIレイアウト変更・テスト報告](./test/ui-layout-20261202.md)
 - [Frontend development guide](./development/mvp/A-frontend.md)
 - [Encoding engine development guide](./development/mvp/B-encoding-engine.md)
 - [Application logic development guide](./development/mvp/C-application-logic.md)

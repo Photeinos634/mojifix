@@ -4,7 +4,7 @@
 
 MojiFixはNext.js App Routerを使用するブラウザー内動作の文字コード解析アプリケーションである。Static Exportで配布し、入力文字列を変換サーバーへ送信しない。
 
-現在のトップページは文字コードの再解釈、HEX表示、変換結果とHEXのコピーを提供する。Unicode・互換性解析はService/Hookまで実装されているが、現在のトップページには接続されていない。
+現在のトップページは文字コードの再解釈、HEX表示、変換結果とHEXのコピーを提供する。HEX入力、文字コード自動判定、修復候補、BOM操作も画面から利用できる。Unicode解析、正規化、改行変換、および代表的なプラットフォーム設定例との互換性比較も画面に接続されている。
 
 ## 2. 技術構成
 
@@ -102,9 +102,9 @@ BOM判定は `lib/binary/bom.ts` を共通基盤とする。長いBOMを先に�
 
 ### 4.4 UI
 
-`app/page.tsx` は `useConverter()` と `useClipboard()` を利用し、入力、選択、変換、結果、HEX表示、コピーを接続する。文字コード一覧はUIにハードコードせずRegistryのmetadataから取得する。
+`app/page.tsx` は `useConverter()` と `useClipboard()` を利用し、入力、選択、変換、結果、HEX表示、コピー、自動判定、修復候補、BOM操作を接続する。文字コード一覧はUIにハードコードせずRegistryのmetadataから取得する。
 
-解析用Service/Hookは存在するが、Unicode・互換性解析画面は現時点で実装済みの画面機能に含まれない。
+`AnalysisPanel` は `useAnalyzer()` とAnalyzer/Compatibility Serviceを利用し、コードポイント・互換文字・異体字セレクタ・サロゲート・改行・正規化・設定例比較を表示する。`AdvancedToolsPanel` は追加機能の状態とユーザー操作を表示し、エンコード・デコード処理そのものはHook/Serviceへ委譲する。
 
 ## 5. データフロー
 

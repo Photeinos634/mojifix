@@ -2,33 +2,21 @@
 
 import type { ReactNode } from "react";
 import type {
-    AnalysisStatus,
+    AnalysisState,
     BOMAction,
     BOMActionStatus,
     BOMAnalysis,
     EncodingDetectionResult,
-    HexValidationResult,
     RepairCandidate,
     RepairResponse,
 } from "@/types/advancedAnalysis";
 import type { EncodingId } from "@/types/encoding";
 
-export type InputMode = "text" | "hex";
-
-export interface AnalysisState<T> {
-    status: AnalysisStatus;
-    result: T | null;
-    error: string | null;
-}
+const LOW_CONFIDENCE_THRESHOLD = 0.75;
 
 export interface AdvancedToolsPanelProps {
-    inputMode: InputMode;
-    onInputModeChange: (mode: InputMode) => void;
-    hexInput: string;
-    onHexInputChange: (value: string) => void;
-    hexValidation: HexValidationResult;
-    onConvertHex: (hex: string) => void;
-    isConvertingHex: boolean;
+    canAnalyze: boolean;
+    sourceEncoding: EncodingId;
     detection: AnalysisState<EncodingDetectionResult>;
     onRunDetection: () => void;
     onSelectDetectionCandidate: (encoding: EncodingId) => void;
@@ -37,6 +25,7 @@ export interface AdvancedToolsPanelProps {
     onSelectRepairCandidate: (candidate: RepairCandidate) => void;
     selectedRepairCandidate: RepairCandidate | null;
     bomAnalysis: BOMAnalysis | null;
+    onRunBOMDetection: () => void;
     bomEncoding: EncodingId;
     bomEncodings: EncodingId[];
     onBOMEncodingChange: (encoding: EncodingId) => void;
@@ -44,7 +33,6 @@ export interface AdvancedToolsPanelProps {
     onBOMAction: (action: BOMAction, encoding?: EncodingId) => void;
     bomActionStatus: BOMActionStatus;
     bomActionMessage: string | null;
-    warnings: string[];
 }
 
 function confidenceLabel(confidence: number): string {
@@ -56,7 +44,7 @@ function AnalysisMessage({
     error,
     children,
 }: {
-    status: AnalysisStatus;
+    status: AnalysisState<unknown>["status"];
     error: string | null;
     children: ReactNode;
 }) {
@@ -76,13 +64,8 @@ function AnalysisMessage({
 }
 
 export function AdvancedToolsPanel({
-    inputMode,
-    onInputModeChange,
-    hexInput,
-    onHexInputChange,
-    hexValidation,
-    onConvertHex,
-    isConvertingHex,
+    canAnalyze,
+    sourceEncoding,
     detection,
     onRunDetection,
     onSelectDetectionCandidate,
@@ -91,6 +74,7 @@ export function AdvancedToolsPanel({
     onSelectRepairCandidate,
     selectedRepairCandidate,
     bomAnalysis,
+    onRunBOMDetection,
     bomEncoding,
     bomEncodings,
     onBOMEncodingChange,
@@ -98,226 +82,164 @@ export function AdvancedToolsPanel({
     onBOMAction,
     bomActionStatus,
     bomActionMessage,
-    warnings,
 }: AdvancedToolsPanelProps) {
-    const handleHexConvert = (): void => {
-        if (hexValidation.isValid && hexValidation.hasBytes && !isConvertingHex) {
-            onConvertHex(hexInput);
-        }
-    };
-
     return (
         <section className="advanced-tools" aria-label="文字コード解析・修復ツール">
-            <div className="advanced-section">
+            <section className="advanced-section" aria-labelledby="detection-title">
                 <div className="advanced-heading">
                     <div>
-                        <span className="step-label">INPUT MODE</span>
-                        <h2>入力モード</h2>
+                        <span className="step-label">DETECTION</span>
+                        <h2 id="detection-title">文字コード自動判定</h2>
                     </div>
-                    <div className="mode-switch" role="group" aria-label="入力モード">
-                        <button
-                            type="button"
-                            aria-pressed={inputMode === "text"}
-                            onClick={() => onInputModeChange("text")}
-                        >
-                            テキスト
-                        </button>
-                        <button
-                            type="button"
-                            aria-pressed={inputMode === "hex"}
-                            onClick={() => onInputModeChange("hex")}
-                        >
-                            HEX編集
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        className="advanced-secondary-button"
+                        onClick={onRunDetection}
+                        disabled={detection.status === "loading" || !canAnalyze}
+                    >
+                        {detection.status === "loading" ? "判定中…" : "候補を判定"}
+                    </button>
                 </div>
-
-                {inputMode === "hex" && (
-                    <div className="hex-editor">
-                        <label htmlFor="advanced-hex-input">HEXバイト列</label>
-                        <p className="advanced-help">
-                            HEX編集モードのバイト列を変換対象として扱います。空白・改行は区切りとして入力できます。
+                <p className="advanced-help">
+                    判定結果は推定候補です。候補を選択するまで変換元文字コードは変更されません。
+                </p>
+                <AnalysisMessage status={detection.status} error={detection.error}>
+                    {detection.status === "idle" && (
+                        <p className="advanced-status">判定はまだ実行されていません。</p>
+                    )}
+                    {detection.status === "success" && detection.result?.candidates.length === 0 && (
+                        <p className="advanced-status">文字コード候補を検出できませんでした。</p>
+                    )}
+                    {detection.status === "success" && detection.result && !detection.result.isReliable && (
+                        <p className="advanced-status advanced-status--warning">
+                            判定の信頼度が低いか、入力だけでは特定できません。
                         </p>
-                        <textarea
-                            id="advanced-hex-input"
-                            className="advanced-hex-input"
-                            value={hexInput}
-                            onChange={(event) => onHexInputChange(event.currentTarget.value)}
-                            spellCheck={false}
-                            autoCapitalize="off"
-                            autoCorrect="off"
-                            aria-invalid={!hexValidation.isValid}
-                            aria-describedby="hex-validation"
-                            placeholder="例: E3 81 93"
-                        />
-                        <div
-                            id="hex-validation"
-                            className={`advanced-validation${hexValidation.isValid ? "" : " advanced-validation--error"}`}
-                            role={hexValidation.isValid ? "status" : "alert"}
-                        >
-                            {!hexValidation.isValid && hexValidation.error === "invalid-character"
-                                ? "16進数以外の文字が含まれています。"
-                                : !hexValidation.isValid && hexValidation.error === "odd-length"
-                                  ? "HEXの桁数が奇数です。2桁単位で入力してください。"
-                                  : `${hexValidation.byteCount} バイト`}
-                        </div>
-                        <button
-                            type="button"
-                            className="advanced-primary-button"
-                            onClick={handleHexConvert}
-                            disabled={
-                                !hexValidation.isValid ||
-                                !hexValidation.hasBytes ||
-                                isConvertingHex
-                            }
-                        >
-                            {isConvertingHex ? "変換中…" : "このHEXで変換"}
-                        </button>
+                    )}
+                    {detection.status === "success" && detection.result && detection.result.candidates.length > 0 && (
+                        <ol className="candidate-list">
+                            {[...detection.result.candidates]
+                                .sort((left, right) => right.confidence - left.confidence)
+                                .map((candidate) => (
+                                    <li className="candidate-card" key={candidate.encoding}>
+                                        <div className="candidate-card__heading">
+                                            <strong>{candidate.encoding}</strong>
+                                            <span className="confidence-badge">
+                                                推定 {confidenceLabel(candidate.confidence)}
+                                            </span>
+                                        </div>
+                                        <ul className="reason-list">
+                                            {candidate.reason.map((reason, index) => (
+                                                <li key={`${candidate.encoding}-${index}`}>{reason}</li>
+                                            ))}
+                                        </ul>
+                                        <button
+                                            type="button"
+                                            className="advanced-secondary-button"
+                                            aria-pressed={candidate.encoding === sourceEncoding}
+                                            onClick={() => onSelectDetectionCandidate(candidate.encoding)}
+                                        >
+                                            {candidate.encoding === sourceEncoding
+                                                ? "現在の変換元"
+                                                : "この候補を変換元に選択"}
+                                        </button>
+                                    </li>
+                                ))}
+                        </ol>
+                    )}
+                </AnalysisMessage>
+                {detection.result?.warnings.map((warning, index) => (
+                    <p className="advanced-status advanced-status--warning" key={`${warning.code}-${index}`}>
+                        {warning.message}
+                    </p>
+                ))}
+            </section>
+
+            <section className="advanced-section" aria-labelledby="repair-title">
+                <div className="advanced-heading">
+                    <div>
+                        <span className="step-label">REPAIR SUGGESTIONS</span>
+                        <h2 id="repair-title">修復候補</h2>
                     </div>
-                )}
-            </div>
-
-            {inputMode === "hex" && (
-                <>
-                    <section className="advanced-section" aria-labelledby="detection-title">
-                        <div className="advanced-heading">
-                            <div>
-                                <span className="step-label">DETECTION</span>
-                                <h2 id="detection-title">文字コード自動判定</h2>
-                            </div>
-                            <button
-                                type="button"
-                                className="advanced-secondary-button"
-                                onClick={onRunDetection}
-                                disabled={detection.status === "loading" || !hexValidation.isValid || !hexValidation.hasBytes}
-                            >
-                                {detection.status === "loading" ? "判定中…" : "候補を判定"}
-                            </button>
-                        </div>
-                        <p className="advanced-help">
-                            判定結果は推定候補です。選択するまで変換元文字コードは変更されません。
-                        </p>
-                        <AnalysisMessage status={detection.status} error={detection.error}>
-                            {detection.status === "idle" && (
-                                <p className="advanced-status">判定はまだ実行されていません。</p>
-                            )}
-                            {detection.status === "success" && detection.result?.candidates.length === 0 && (
-                                <p className="advanced-status">文字コード候補を検出できませんでした。</p>
-                            )}
-                            {detection.status === "success" && detection.result && detection.result.candidates.length > 0 && (
-                                <>
-                                    {!detection.result.isReliable && (
-                                        <p className="advanced-status advanced-status--warning">
-                                            信頼度が低い推定です。候補を確認してください。
-                                        </p>
-                                    )}
-                                    <ol className="candidate-list">
-                                        {[...detection.result.candidates]
-                                            .sort((left, right) => right.confidence - left.confidence)
-                                            .map((candidate, index) => (
-                                            <li className="candidate-card" key={`${candidate.encoding}-${index}`}>
-                                                <div className="candidate-card__heading">
-                                                    <strong>{candidate.encoding}</strong>
-                                                    <span className="confidence-badge">
-                                                        推定 {confidenceLabel(candidate.confidence)}
-                                                    </span>
-                                                </div>
-                                                <ul className="reason-list">
-                                                    {candidate.reason.map((reason, reasonIndex) => (
-                                                        <li key={`${reason}-${reasonIndex}`}>{reason}</li>
-                                                    ))}
-                                                </ul>
-                                                <button
-                                                    type="button"
-                                                    className="advanced-secondary-button"
-                                                    onClick={() => onSelectDetectionCandidate(candidate.encoding)}
-                                                >
-                                                    この候補を変換元に選択
-                                                </button>
-                                            </li>
-                                        ))}
-                                    </ol>
-                                </>
-                            )}
-                        </AnalysisMessage>
-                        {detection.result?.warnings.map((warning, index) => (
-                            <p className="advanced-status advanced-status--warning" key={`${warning.code}-${index}`}>
-                                {warning.message}
+                    <button
+                        type="button"
+                        className="advanced-secondary-button"
+                        onClick={onRunRepair}
+                        disabled={repair.status === "loading" || !canAnalyze}
+                    >
+                        {repair.status === "loading" ? "候補を作成中…" : "修復候補を作成"}
+                    </button>
+                </div>
+                <p className="advanced-help">
+                    候補はデコード結果の推定であり、正しい文章であることを保証しません。
+                </p>
+                <AnalysisMessage status={repair.status} error={repair.error}>
+                    {repair.status === "idle" && (
+                        <p className="advanced-status">修復候補はまだ作成されていません。</p>
+                    )}
+                    {repair.status === "success" && repair.result?.candidates.length === 0 && (
+                        <p className="advanced-status">修復候補を作成できませんでした。</p>
+                    )}
+                    {repair.status === "success" &&
+                        repair.result &&
+                        repair.result.candidates.length > 0 &&
+                        repair.result.candidates[0].confidence <= LOW_CONFIDENCE_THRESHOLD && (
+                            <p className="advanced-status advanced-status--warning">
+                                信頼度が低い推定候補です。候補の正しさは保証されません。
                             </p>
-                        ))}
-                    </section>
-
-                    <section className="advanced-section" aria-labelledby="repair-title">
-                        <div className="advanced-heading">
-                            <div>
-                                <span className="step-label">REPAIR SUGGESTIONS</span>
-                                <h2 id="repair-title">修復候補</h2>
-                            </div>
-                            <button
-                                type="button"
-                                className="advanced-secondary-button"
-                                onClick={onRunRepair}
-                                disabled={repair.status === "loading" || !hexValidation.isValid || !hexValidation.hasBytes}
-                            >
-                                {repair.status === "loading" ? "候補を作成中…" : "修復候補を作成"}
-                            </button>
-                        </div>
-                        <p className="advanced-help">
-                            候補はデコード結果の推定であり、正しい文章であることを保証しません。
-                        </p>
-                        <AnalysisMessage status={repair.status} error={repair.error}>
-                            {repair.status === "idle" && (
-                                <p className="advanced-status">修復候補はまだ作成されていません。</p>
-                            )}
-                            {repair.status === "success" && repair.result?.candidates.length === 0 && (
-                                <p className="advanced-status">修復候補を作成できませんでした。</p>
-                            )}
-                            {repair.status === "success" && repair.result && repair.result.candidates.length > 0 && (
-                                <ol className="candidate-list">
-                                    {repair.result.candidates.map((candidate, index) => {
-                                        const isSelected =
-                                            selectedRepairCandidate === candidate;
-                                        return (
-                                            <li className="candidate-card" key={`${candidate.sourceEncoding}-${candidate.targetEncoding}-${index}`}>
-                                                <div className="candidate-card__heading">
-                                                    <strong>{candidate.sourceEncoding} → {candidate.targetEncoding}</strong>
-                                                    <span className="confidence-badge">
-                                                        推定 {confidenceLabel(candidate.confidence)}
-                                                    </span>
-                                                </div>
-                                                <pre className="repair-output">{candidate.output || "（空の結果）"}</pre>
-                                                <ul className="reason-list">
-                                                    {candidate.explanation.map((explanation, explanationIndex) => (
-                                                        <li key={`${explanation}-${explanationIndex}`}>{explanation}</li>
-                                                    ))}
-                                                </ul>
-                                                <button
-                                                    type="button"
-                                                    className="advanced-secondary-button"
-                                                    aria-pressed={isSelected}
-                                                    onClick={() => onSelectRepairCandidate(candidate)}
-                                                >
-                                                    {isSelected ? "選択中の候補" : "この候補を結果に反映"}
-                                                </button>
-                                            </li>
-                                        );
-                                    })}
-                                </ol>
-                            )}
-                        </AnalysisMessage>
-                        {repair.result?.errors.map((error, index) => (
-                            <p className="advanced-status advanced-status--error" role="alert" key={`${error.code}-${index}`}>
-                                {error.message}
-                            </p>
-                        ))}
-                        {repair.result?.warnings.map((warning, index) => (
-                            <p className="advanced-status advanced-status--warning" key={`${warning.code}-${index}`}>
-                                {warning.message}
-                            </p>
-                        ))}
-                    </section>
-                </>
-            )}
+                        )}
+                    {repair.status === "success" && repair.result && repair.result.candidates.length > 0 && (
+                        <ol className="candidate-list">
+                            {repair.result.candidates.map((candidate, index) => {
+                                const isSelected = selectedRepairCandidate === candidate;
+                                return (
+                                    <li
+                                        className="candidate-card"
+                                        key={`${candidate.sourceEncoding}-${candidate.targetEncoding}-${candidate.output}-${index}`}
+                                    >
+                                        <div className="candidate-card__heading">
+                                            <strong>
+                                                {candidate.sourceEncoding === "unknown"
+                                                    ? candidate.targetEncoding
+                                                    : `${candidate.sourceEncoding} → ${candidate.targetEncoding}`}
+                                            </strong>
+                                            <span className="confidence-badge">
+                                                {candidate.confidence <= LOW_CONFIDENCE_THRESHOLD
+                                                    ? "低信頼の推定 "
+                                                    : "推定 "}
+                                                {confidenceLabel(candidate.confidence)}
+                                            </span>
+                                        </div>
+                                        <pre className="repair-output">{candidate.output || "（空の結果）"}</pre>
+                                        <ul className="reason-list">
+                                            {candidate.explanation.map((explanation, explanationIndex) => (
+                                                <li key={`${explanation}-${explanationIndex}`}>{explanation}</li>
+                                            ))}
+                                        </ul>
+                                        <button
+                                            type="button"
+                                            className="advanced-secondary-button"
+                                            aria-pressed={isSelected}
+                                            onClick={() => onSelectRepairCandidate(candidate)}
+                                        >
+                                            {isSelected ? "選択中の候補" : "この候補を結果に反映"}
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    )}
+                </AnalysisMessage>
+                {repair.result?.errors.map((error, index) => (
+                    <p className="advanced-status advanced-status--error" role="alert" key={`${error.code}-${index}`}>
+                        {error.message}
+                    </p>
+                ))}
+                {repair.result?.warnings.map((warning, index) => (
+                    <p className="advanced-status advanced-status--warning" key={`${warning.code}-${index}`}>
+                        {warning.message}
+                    </p>
+                ))}
+            </section>
 
             <section className="advanced-section" aria-labelledby="bom-title">
                 <div className="advanced-heading">
@@ -333,6 +255,14 @@ export function AdvancedToolsPanel({
                               : "BOMなし"}
                     </span>
                 </div>
+                <button
+                    type="button"
+                    className="advanced-secondary-button"
+                    onClick={onRunBOMDetection}
+                    disabled={!canAnalyze}
+                >
+                    BOMを判定
+                </button>
                 {bomAnalysis && (
                     <>
                         <p className="advanced-status">
@@ -362,13 +292,9 @@ export function AdvancedToolsPanel({
                         onChange={(event) => onBOMEncodingChange(event.currentTarget.value)}
                         disabled={bomActionStatus === "loading" || bomEncodings.length === 0}
                     >
-                        {bomEncodings.length === 0 ? (
-                            <option value="">利用可能なBOMがありません</option>
-                        ) : (
-                            bomEncodings.map((encoding) => (
-                                <option key={encoding} value={encoding}>{encoding}</option>
-                            ))
-                        )}
+                        {bomEncodings.map((encoding) => (
+                            <option key={encoding} value={encoding}>{encoding}</option>
+                        ))}
                     </select>
                 </label>
                 <div className="bom-actions" role="group" aria-label="BOM操作">
@@ -376,7 +302,7 @@ export function AdvancedToolsPanel({
                         type="button"
                         className="advanced-secondary-button"
                         onClick={() => onBOMAction("preserve")}
-                        disabled={bomActionStatus === "loading"}
+                        disabled={bomAnalysis === null || bomActionStatus === "loading"}
                     >
                         保持
                     </button>
@@ -384,7 +310,7 @@ export function AdvancedToolsPanel({
                         type="button"
                         className="advanced-secondary-button"
                         onClick={() => onBOMAction("remove")}
-                        disabled={bomActionStatus === "loading"}
+                        disabled={bomAnalysis === null || bomActionStatus === "loading"}
                     >
                         除去
                     </button>
@@ -392,7 +318,7 @@ export function AdvancedToolsPanel({
                         type="button"
                         className="advanced-secondary-button"
                         onClick={() => onBOMAction("add", bomEncoding)}
-                        disabled={bomActionStatus === "loading" || !bomEncoding}
+                        disabled={bomAnalysis === null || bomActionStatus === "loading" || !bomEncoding}
                     >
                         追加
                     </button>
@@ -409,12 +335,6 @@ export function AdvancedToolsPanel({
                     </p>
                 )}
             </section>
-
-            {warnings.map((warning, index) => (
-                <p className="advanced-status advanced-status--warning" key={`${warning}-${index}`}>
-                    {warning}
-                </p>
-            ))}
         </section>
     );
 }

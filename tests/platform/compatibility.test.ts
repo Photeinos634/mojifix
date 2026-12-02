@@ -29,4 +29,19 @@ describe("platform compatibility", () => {
         expect(report.results[0]?.errors).toHaveLength(1);
         expect(report.results[0]?.decoded).toBeUndefined();
     });
+
+    it("shows a readable error when the preset cannot encode a character", () => {
+        const report = analyzeCompatibility("ﬁ", [{
+            id: "windows-example",
+            label: "Windows",
+            description: "Windows-31J example",
+            encoding: "Windows-31J",
+            newline: "CRLF",
+        }]);
+        const error = report.results[0]?.errors[0];
+
+        expect(report.results[0]?.supported).toBe(false);
+        expect(error?.message).toContain("対応していない文字");
+        expect(error?.details).toContain("Character cannot be represented");
+    });
 });

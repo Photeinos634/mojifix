@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { AdvancedToolsPanel } from "@/components/analyzer/AdvancedToolsPanel";
+import { AnalysisPanel } from "@/components/analyzer/AnalysisPanel";
 import { ConversionResult } from "@/components/converter/ConversionResult";
 import { ConvertButton } from "@/components/converter/ConvertButton";
 import { EncodingSelector } from "@/components/converter/EncodingSelector";
@@ -16,20 +18,38 @@ export default function Home() {
         setInputMode,
         hexInput,
         setHexInput,
+        hexValidation,
         sourceEncoding,
         setSourceEncoding,
         targetEncoding,
         setTargetEncoding,
         result,
         isConverting,
+        detection,
+        runDetection,
+        repair,
+        selectedRepairCandidate,
+        runRepair,
+        selectDetectionCandidate,
+        selectRepairCandidate,
+        bomAnalysis,
+        bomByteDisplay,
+        bomEncoding,
+        bomEncodings,
+        setBomEncoding,
+        bomActionStatus,
+        bomActionMessage,
+        runBOMDetection,
+        runBOMAction,
+        canAnalyze,
         encodings,
         convert,
         reset,
     } = useConverter();
-    const { copy, error: copyError } = useClipboard();
+    const { copy, isCopied, error: copyError } = useClipboard();
     const output = result?.output;
     const hex = result?.hex;
-
+    const analysisText = inputMode === "text" ? input : output ?? "";
 
     useEffect(() => {
         if (encodings.length === 0) {
@@ -105,25 +125,38 @@ export default function Home() {
                         <TextInput value={input} onChange={setInput} />
                         <div className="input-meta">
                             <span>変換元の文字コードでバイト列を作成します</span>
-                            <span>{input.length} 文字</span>
+                            <span>{Array.from(input).length} 文字</span>
                         </div>
                     </>
                 ) : (
                     <div className="hex-editor">
                         <label htmlFor="hex-input">HEXバイト列</label>
                         <p className="advanced-help">
-                            空白や改行で区切れます。入力内容は変換時に検証されます。
+                            空白や改行で区切れます。不正なHEX入力では変換を実行できません。
                         </p>
                         <textarea
                             id="hex-input"
                             className="advanced-hex-input"
                             value={hexInput}
                             onChange={(event) => setHexInput(event.currentTarget.value)}
+                            aria-invalid={!hexValidation.isValid}
+                            aria-describedby="hex-validation"
                             spellCheck={false}
                             autoCapitalize="off"
                             autoCorrect="off"
                             placeholder="例: E3 81 93"
                         />
+                        <div
+                            id="hex-validation"
+                            className={`advanced-validation${hexValidation.isValid ? "" : " advanced-validation--error"}`}
+                            role={hexValidation.isValid ? "status" : "alert"}
+                        >
+                            {!hexValidation.isValid && hexValidation.error === "invalid-character"
+                                ? "16進数以外の文字が含まれています。"
+                                : !hexValidation.isValid && hexValidation.error === "odd-length"
+                                  ? "HEXの桁数が奇数です。2桁単位で入力してください。"
+                                  : `${hexValidation.byteCount} バイト`}
+                        </div>
                     </div>
                 )}
 
@@ -170,6 +203,12 @@ export default function Home() {
                     <ConvertButton
                         onClick={convert}
                         loading={isConverting}
+                        disabled={
+                            !targetEncoding ||
+                            (inputMode === "text" && !sourceEncoding) ||
+                            (inputMode === "hex" &&
+                                (!hexValidation.isValid || !hexValidation.hasBytes))
+                        }
                     >
                         文字化けを修正する
                     </ConvertButton>
@@ -201,6 +240,11 @@ export default function Home() {
                             {copyError}
                         </p>
                     )}
+                    {isCopied && (
+                        <p className="message" role="status">
+                            クリップボードにコピーしました。
+                        </p>
+                    )}
                     <button
                         className="reset-button"
                         type="button"
@@ -209,6 +253,40 @@ export default function Home() {
                         入力をリセット
                     </button>
                 </section>
+            </section>
+            <section className="secondary-tools" aria-label="その他の機能">
+                <div className="secondary-tools-heading">
+                    <span className="step-label">MORE TOOLS</span>
+                    <h2>その他の機能</h2>
+                    <p>
+                        文字コードの自動判定・修復候補や、Unicodeと互換性の詳細を確認できます。
+                    </p>
+                </div>
+                <AdvancedToolsPanel
+                    canAnalyze={canAnalyze}
+                    sourceEncoding={sourceEncoding}
+                    detection={detection}
+                    onRunDetection={runDetection}
+                    onSelectDetectionCandidate={selectDetectionCandidate}
+                    repair={repair}
+                    onRunRepair={runRepair}
+                    onSelectRepairCandidate={selectRepairCandidate}
+                    selectedRepairCandidate={selectedRepairCandidate}
+                    bomAnalysis={bomAnalysis}
+                    onRunBOMDetection={runBOMDetection}
+                    bomEncoding={bomEncoding}
+                    bomEncodings={bomEncodings}
+                    onBOMEncodingChange={setBomEncoding}
+                    bomByteDisplay={bomByteDisplay}
+                    onBOMAction={runBOMAction}
+                    bomActionStatus={bomActionStatus}
+                    bomActionMessage={bomActionMessage}
+                />
+                <AnalysisPanel
+                    input={analysisText}
+                    sourceBytes={result?.sourceBytes ?? null}
+                    sourceHex={result?.hex ?? null}
+                />
             </section>
             <p className="page-footnote">
                 入力データはブラウザー内で処理され、サーバーには送信されません。

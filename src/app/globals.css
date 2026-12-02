@@ -795,6 +795,30 @@ summary:focus-visible {
     }
 }
 
+.secondary-tools {
+    display: grid;
+    gap: 18px;
+    margin-top: 28px;
+}
+
+.secondary-tools-heading h2 {
+    margin: 4px 0 0;
+    color: var(--ink);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.secondary-tools-heading p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.secondary-tools > .advanced-tools {
+    margin-top: 0;
+}
+
 .advanced-tools {
     display: grid;
     gap: 18px;
@@ -1022,6 +1046,121 @@ summary:focus-visible {
     line-height: 1.6;
 }
 
+.analysis-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 12px;
+    color: #68768a;
+    font-size: 12px;
+}
+
+.analysis-subheading {
+    margin: 20px 0 8px;
+    color: #35445a;
+    font-size: 13px;
+}
+
+.analysis-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+}
+
+.analysis-controls label {
+    display: grid;
+    gap: 6px;
+    color: #68768a;
+    font-size: 12px;
+}
+
+.analysis-controls select {
+    min-width: 120px;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #dfe5ee;
+    border-radius: 8px;
+    color: #435168;
+    background: #fff;
+}
+
+.analysis-table-wrap {
+    max-height: 280px;
+    overflow: auto;
+    border: 1px solid #e7ebf1;
+    border-radius: 8px;
+}
+
+.analysis-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #46546a;
+    font-size: 12px;
+    text-align: left;
+}
+
+.analysis-table th,
+.analysis-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #edf0f4;
+    overflow-wrap: anywhere;
+}
+
+.analysis-table th {
+    position: sticky;
+    top: 0;
+    color: #68768a;
+    background: #f9fafc;
+}
+
+.analysis-output {
+    max-height: 180px;
+    margin: 10px 0 0;
+    padding: 10px;
+    overflow: auto;
+    border: 1px solid #e7ebf1;
+    border-radius: 7px;
+    color: #39475a;
+    background: #f9fafc;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.analysis-list {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding-left: 20px;
+    color: #68768a;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.compatibility-results {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.compatibility-card {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+    background: #fbfcfe;
+}
+
+.compatibility-card h3 {
+    margin: 0;
+    color: #35445a;
+    font-size: 14px;
+}
+
 @media (max-width: 520px) {
     .advanced-section {
         padding: 15px;
@@ -1042,5 +1181,22 @@ summary:focus-visible {
 
     .bom-actions > button {
         flex: 1 1 80px;
+    }
+
+    .analysis-intro .advanced-heading {
+        gap: 12px;
+    }
+
+    .analysis-intro .advanced-primary-button,
+    .analysis-controls > button {
+        width: 100%;
+    }
+
+    .analysis-controls label {
+        width: 100%;
+    }
+
+    .analysis-controls select {
+        width: 100%;
     }
 }
