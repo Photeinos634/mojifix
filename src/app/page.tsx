@@ -252,6 +252,20 @@ export default function Home() {
                     >
                         入力をリセット
                     </button>
+                    <details className="placeholder-details">
+                        <summary>文字化けはなぜ起こるのか</summary>
+                        <p> コンピューターは文字をそのまま理解できないため、文字の一つひとつにバイト列を割り当てて認識する必要があります。 <br />
+                            そのバイト列の割り当て方を「文字コード」と呼びます。<br />
+                            文字コードが異なる環境で文章をやり取りすると、バイト列の解釈が変わるため、文字化けが発生します。 <br />
+                            Mojifix は、文字コードの食い違いによって読めなくなったテキストやデータを解析し、元の正しい文章へ復元・変換するツールです。
+                        </p>
+                    </details>
+                    <details className="placeholder-details">
+                        <summary>HEXとは何か</summary>
+                        <p>HEXとは、コンピューター内部で扱われる「0と1の羅列(2進数)」を、人間が見やすいように｢0〜9の数字とA〜Fのアルファベット(16進数)｣で表したデータ表記です。<br />
+                            HEXを直接編集することで、破損した文字データを修復できる場合もあります。
+                        </p>
+                    </details>
                 </section>
             </section>
             <section className="secondary-tools" aria-label="その他の機能">

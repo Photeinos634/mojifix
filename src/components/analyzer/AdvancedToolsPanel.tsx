@@ -179,54 +179,56 @@ export function AdvancedToolsPanel({
                     {repair.status === "success" && repair.result?.candidates.length === 0 && (
                         <p className="advanced-status">修復候補を作成できませんでした。</p>
                     )}
-                    {repair.status === "success" &&
-                        repair.result &&
-                        repair.result.candidates.length > 0 &&
-                        repair.result.candidates[0].confidence <= LOW_CONFIDENCE_THRESHOLD && (
-                            <p className="advanced-status advanced-status--warning">
-                                信頼度が低い推定候補です。候補の正しさは保証されません。
-                            </p>
-                        )}
                     {repair.status === "success" && repair.result && repair.result.candidates.length > 0 && (
-                        <ol className="candidate-list">
-                            {repair.result.candidates.map((candidate, index) => {
-                                const isSelected = selectedRepairCandidate === candidate;
-                                return (
-                                    <li
-                                        className="candidate-card"
-                                        key={`${candidate.sourceEncoding}-${candidate.targetEncoding}-${candidate.output}-${index}`}
-                                    >
-                                        <div className="candidate-card__heading">
-                                            <strong>
-                                                {candidate.sourceEncoding === "unknown"
-                                                    ? candidate.targetEncoding
-                                                    : `${candidate.sourceEncoding} → ${candidate.targetEncoding}`}
-                                            </strong>
-                                            <span className="confidence-badge">
-                                                {candidate.confidence <= LOW_CONFIDENCE_THRESHOLD
-                                                    ? "低信頼の推定 "
-                                                    : "推定 "}
-                                                {confidenceLabel(candidate.confidence)}
-                                            </span>
-                                        </div>
-                                        <pre className="repair-output">{candidate.output || "（空の結果）"}</pre>
-                                        <ul className="reason-list">
-                                            {candidate.explanation.map((explanation, explanationIndex) => (
-                                                <li key={`${explanation}-${explanationIndex}`}>{explanation}</li>
-                                            ))}
-                                        </ul>
-                                        <button
-                                            type="button"
-                                            className="advanced-secondary-button"
-                                            aria-pressed={isSelected}
-                                            onClick={() => onSelectRepairCandidate(candidate)}
-                                        >
-                                            {isSelected ? "選択中の候補" : "この候補を結果に反映"}
-                                        </button>
-                                    </li>
-                                );
-                            })}
-                        </ol>
+                        <details className="analysis-results">
+                            <summary>修復候補一覧</summary>
+                            <div className="analysis-results__content">
+                                {repair.result.candidates[0].confidence <= LOW_CONFIDENCE_THRESHOLD && (
+                                    <p className="advanced-status advanced-status--warning">
+                                        信頼度が低い推定候補です。候補の正しさは保証されません。
+                                    </p>
+                                )}
+                                <ol className="candidate-list">
+                                    {repair.result.candidates.map((candidate, index) => {
+                                        const isSelected = selectedRepairCandidate === candidate;
+                                        return (
+                                            <li
+                                                className="candidate-card"
+                                                key={`${candidate.sourceEncoding}-${candidate.targetEncoding}-${candidate.output}-${index}`}
+                                            >
+                                                <div className="candidate-card__heading">
+                                                    <strong>
+                                                        {candidate.sourceEncoding === "unknown"
+                                                            ? candidate.targetEncoding
+                                                            : `${candidate.sourceEncoding} → ${candidate.targetEncoding}`}
+                                                    </strong>
+                                                    <span className="confidence-badge">
+                                                        {candidate.confidence <= LOW_CONFIDENCE_THRESHOLD
+                                                            ? "低信頼の推定 "
+                                                            : "推定 "}
+                                                        {confidenceLabel(candidate.confidence)}
+                                                    </span>
+                                                </div>
+                                                <pre className="repair-output">{candidate.output || "（空の結果）"}</pre>
+                                                <ul className="reason-list">
+                                                    {candidate.explanation.map((explanation, explanationIndex) => (
+                                                        <li key={`${explanation}-${explanationIndex}`}>{explanation}</li>
+                                                    ))}
+                                                </ul>
+                                                <button
+                                                    type="button"
+                                                    className="advanced-secondary-button"
+                                                    aria-pressed={isSelected}
+                                                    onClick={() => onSelectRepairCandidate(candidate)}
+                                                >
+                                                    {isSelected ? "選択中の候補" : "この候補を結果に反映"}
+                                                </button>
+                                            </li>
+                                        );
+                                    })}
+                                </ol>
+                            </div>
+                        </details>
                     )}
                 </AnalysisMessage>
                 {repair.result?.errors.map((error, index) => (

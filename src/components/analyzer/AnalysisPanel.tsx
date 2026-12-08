@@ -63,31 +63,33 @@ export function AnalysisPanel({
                         {error}
                     </p>
                 )}
+                {result && (
+                    <details className="analysis-results">
+                        <summary>結果</summary>
+                        <div className="analysis-results__content">
+                            <CharacterInspector
+                                compatibility={result.compatibility}
+                                variationSelectors={result.variationSelectors}
+                                surrogates={result.surrogates}
+                            />
+                            <UnicodeInspector
+                                codePoints={result.codePoints}
+                                newline={result.newline}
+                                newlineCounts={result.newlineCounts}
+                                normalizationForm={normalizationForm}
+                                onNormalizationFormChange={setNormalizationForm}
+                                onNormalize={() => normalize(normalizationForm, input)}
+                                normalizedText={normalizedText}
+                                newlineTarget={newlineTarget}
+                                onNewlineTargetChange={setNewlineTarget}
+                                onConvertNewlines={() => convertNewline(newlineTarget, input)}
+                                convertedNewlines={convertedNewlines}
+                            />
+                            {compatibility && <CompatibilityReport report={compatibility} />}
+                        </div>
+                    </details>
+                )}
             </section>
-
-            {result && (
-                <>
-                    <CharacterInspector
-                        compatibility={result.compatibility}
-                        variationSelectors={result.variationSelectors}
-                        surrogates={result.surrogates}
-                    />
-                    <UnicodeInspector
-                        codePoints={result.codePoints}
-                        newline={result.newline}
-                        newlineCounts={result.newlineCounts}
-                        normalizationForm={normalizationForm}
-                        onNormalizationFormChange={setNormalizationForm}
-                        onNormalize={() => normalize(normalizationForm, input)}
-                        normalizedText={normalizedText}
-                        newlineTarget={newlineTarget}
-                        onNewlineTargetChange={setNewlineTarget}
-                        onConvertNewlines={() => convertNewline(newlineTarget, input)}
-                        convertedNewlines={convertedNewlines}
-                    />
-                    {compatibility && <CompatibilityReport report={compatibility} />}
-                </>
-            )}
 
             <ByteInspector bytes={sourceBytes} hex={sourceHex} />
         </section>
