@@ -49,7 +49,7 @@ export default function Home() {
     const { copy, isCopied, error: copyError } = useClipboard();
     const output = result?.output;
     const hex = result?.hex;
-    const analysisText = inputMode === "text" ? input : output ?? "";
+    const analysisText = inputMode === "text" ? input : (output ?? "");
 
     useEffect(() => {
         if (encodings.length === 0) {
@@ -68,7 +68,13 @@ export default function Home() {
             );
             setTargetEncoding(defaultTarget?.id ?? encodings[0].id);
         }
-    }, [encodings, setSourceEncoding, setTargetEncoding, sourceEncoding, targetEncoding]);
+    }, [
+        encodings,
+        setSourceEncoding,
+        setTargetEncoding,
+        sourceEncoding,
+        targetEncoding,
+    ]);
 
     const swapEncodings = (): void => {
         setSourceEncoding(targetEncoding);
@@ -103,7 +109,11 @@ export default function Home() {
                     </button>
                 </div>
 
-                <div className="mode-switch" role="group" aria-label="入力モード">
+                <div
+                    className="mode-switch"
+                    role="group"
+                    aria-label="入力モード"
+                >
                     <button
                         type="button"
                         aria-pressed={inputMode === "text"}
@@ -124,7 +134,9 @@ export default function Home() {
                     <>
                         <TextInput value={input} onChange={setInput} />
                         <div className="input-meta">
-                            <span>変換元の文字コードでバイト列を作成します</span>
+                            <span>
+                                変換元の文字コードでバイト列を作成します
+                            </span>
                             <span>{Array.from(input).length} 文字</span>
                         </div>
                     </>
@@ -138,7 +150,9 @@ export default function Home() {
                             id="hex-input"
                             className="advanced-hex-input"
                             value={hexInput}
-                            onChange={(event) => setHexInput(event.currentTarget.value)}
+                            onChange={(event) =>
+                                setHexInput(event.currentTarget.value)
+                            }
                             aria-invalid={!hexValidation.isValid}
                             aria-describedby="hex-validation"
                             spellCheck={false}
@@ -151,9 +165,11 @@ export default function Home() {
                             className={`advanced-validation${hexValidation.isValid ? "" : " advanced-validation--error"}`}
                             role={hexValidation.isValid ? "status" : "alert"}
                         >
-                            {!hexValidation.isValid && hexValidation.error === "invalid-character"
+                            {!hexValidation.isValid &&
+                            hexValidation.error === "invalid-character"
                                 ? "16進数以外の文字が含まれています。"
-                                : !hexValidation.isValid && hexValidation.error === "odd-length"
+                                : !hexValidation.isValid &&
+                                    hexValidation.error === "odd-length"
                                   ? "HEXの桁数が奇数です。2桁単位で入力してください。"
                                   : `${hexValidation.byteCount} バイト`}
                         </div>
@@ -207,7 +223,8 @@ export default function Home() {
                             !targetEncoding ||
                             (inputMode === "text" && !sourceEncoding) ||
                             (inputMode === "hex" &&
-                                (!hexValidation.isValid || !hexValidation.hasBytes))
+                                (!hexValidation.isValid ||
+                                    !hexValidation.hasBytes))
                         }
                     >
                         文字化けを修正する
@@ -235,6 +252,11 @@ export default function Home() {
                                 : () => void copy(hex)
                         }
                     />
+                    <AnalysisPanel
+                        input={analysisText}
+                        sourceBytes={result?.sourceBytes ?? null}
+                        sourceHex={result?.hex ?? null}
+                    />
                     {copyError && (
                         <p className="message message--error" role="alert">
                             {copyError}
@@ -254,15 +276,23 @@ export default function Home() {
                     </button>
                     <details className="placeholder-details">
                         <summary>文字化けはなぜ起こるのか</summary>
-                        <p> コンピューターは文字をそのまま理解できないため、文字の一つひとつにバイト列を割り当てて認識する必要があります。 <br />
-                            そのバイト列の割り当て方を「文字コード」と呼びます。<br />
-                            文字コードが異なる環境で文章をやり取りすると、バイト列の解釈が変わるため、文字化けが発生します。 <br />
-                            Mojifix は、文字コードの食い違いによって読めなくなったテキストやデータを解析し、元の正しい文章へ復元・変換するツールです。
+                        <p>
+                            {" "}
+                            コンピューターは文字をそのまま理解できないため、文字の一つひとつにバイト列を割り当てて認識する必要があります。{" "}
+                            <br />
+                            そのバイト列の割り当て方を「文字コード」と呼びます。
+                            <br />
+                            文字コードが異なる環境で文章をやり取りすると、バイト列の解釈が変わるため、文字化けが発生します。{" "}
+                            <br />
+                            Mojifix
+                            は、文字コードの食い違いによって読めなくなったテキストやデータを解析し、元の正しい文章へ復元・変換するツールです。
                         </p>
                     </details>
                     <details className="placeholder-details">
                         <summary>HEXとは何か</summary>
-                        <p>HEXとは、コンピューター内部で扱われる「0と1の羅列(2進数)」を、人間が見やすいように｢0〜9の数字とA〜Fのアルファベット(16進数)｣で表したデータ表記です。<br />
+                        <p>
+                            HEXとは、コンピューター内部で扱われる「0と1の羅列(2進数)」を、人間が見やすいように｢0〜9の数字とA〜Fのアルファベット(16進数)｣で表したデータ表記です。
+                            <br />
                             HEXを直接編集することで、破損した文字データを修復できる場合もあります。
                         </p>
                     </details>
@@ -295,11 +325,6 @@ export default function Home() {
                     onBOMAction={runBOMAction}
                     bomActionStatus={bomActionStatus}
                     bomActionMessage={bomActionMessage}
-                />
-                <AnalysisPanel
-                    input={analysisText}
-                    sourceBytes={result?.sourceBytes ?? null}
-                    sourceHex={result?.hex ?? null}
                 />
             </section>
             <p className="page-footnote">
