@@ -83,6 +83,18 @@ describe("detectEncoding", () => {
         ).toBe(false);
     });
 
+    it("曖昧な候補も信頼度順に返し、低信頼を示す", () => {
+        const bytes = new Uint8Array([
+            0x82, 0xb1, 0x82, 0xf1, 0x82, 0xc9, 0x82, 0xbf, 0x82, 0xcd,
+        ]);
+
+        const result = detectEncoding(bytes);
+
+        expect(result.candidates[0]?.encoding).toBe("Windows-31J");
+        expect(result.isReliable).toBe(false);
+        expect(result.warnings.some((item) => item.code === "AMBIGUOUS_ENCODING")).toBe(true);
+    });
+
     it("入力バイト列を変更しない", () => {
         const bytes = new TextEncoder().encode("こんにちは");
         const original = bytes.slice();

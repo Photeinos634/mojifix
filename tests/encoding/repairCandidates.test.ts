@@ -73,4 +73,14 @@ describe("suggestRepairCandidates", () => {
         expect(result.candidates[0].confidence).toBeGreaterThanOrEqual(0);
         expect(result.candidates[0].confidence).toBeLessThanOrEqual(1);
     });
+
+    it("かなを含まない漢字だけの候補は低い信頼度にする", () => {
+        const bytes = new Uint8Array([
+            0x82, 0xb1, 0x82, 0xf1, 0x82, 0xc9, 0x82, 0xbf, 0x82, 0xcd,
+        ]);
+        const result = suggestRepairCandidates(bytes, ["UTF-16BE"]);
+
+        expect(result.candidates).toHaveLength(1);
+        expect(result.candidates[0].confidence).toBeLessThanOrEqual(0.75);
+    });
 });

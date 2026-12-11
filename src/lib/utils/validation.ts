@@ -1,6 +1,36 @@
 import { getEncodingMetadata } from "@/lib/encoding/encodingMetadata";
 import { hexToBytes } from "@/lib/binary/hex";
+import type { HexValidationResult } from "@/types/advancedAnalysis";
 import type { ConvertRequest, ConversionError } from "@/types/converter";
+
+export function validateHexInput(hex: string): HexValidationResult {
+    const normalized = hex.replace(/\s+/g, "");
+
+    if (!/^[0-9a-fA-F]*$/.test(normalized)) {
+        return {
+            isValid: false,
+            hasBytes: false,
+            error: "invalid-character",
+            byteCount: 0,
+        };
+    }
+
+    if (normalized.length % 2 !== 0) {
+        return {
+            isValid: false,
+            hasBytes: false,
+            error: "odd-length",
+            byteCount: Math.floor(normalized.length / 2),
+        };
+    }
+
+    return {
+        isValid: true,
+        hasBytes: normalized.length > 0,
+        error: null,
+        byteCount: normalized.length / 2,
+    };
+}
 
 export function validateConvertRequest(request: ConvertRequest): ConversionError[] {
     const errors: ConversionError[] = [];

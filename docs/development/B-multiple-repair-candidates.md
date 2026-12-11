@@ -1,5 +1,7 @@
 # B-multiple-repair-candidates
 
+> 実装済み。現行APIは `src/lib/encoding/repairCandidates.ts` を参照してください。
+
 ## 担当
 B担当（Encoding Engine）
 
@@ -20,3 +22,5 @@ B担当（Encoding Engine）
 - 候補は実際のデコード結果に基づく。
 - スコアは相対的な推定である。
 - ライブラリ固有例外を共通型へ変換する。
+
+候補は同じ入力バイト列を登録済み文字コードでデコードして作成します。BOMがある場合、本文をデコードし、候補のHEXにはBOMを含む元バイト列を保持します。

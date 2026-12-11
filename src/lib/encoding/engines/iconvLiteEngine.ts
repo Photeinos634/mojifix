@@ -12,7 +12,10 @@ export class IconvLiteEngine implements EncodingEngine {
     encoding: EncodingId,
     operation: "encode" | "decode"
   ): boolean {
-    return iconv.encodingExists(encoding);
+    return (
+      (operation === "encode" || operation === "decode") &&
+      iconv.encodingExists(encoding)
+    );
   }
 
   encode(

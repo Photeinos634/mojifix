@@ -13,17 +13,6 @@ export default defineConfig({
     },
     test: {
         environment: "node",
-        include: [
-            "tests/converter/**/*.test.ts",
-            "tests/binary/**/*.test.ts",
-            "tests/platform/**/*.test.ts",
-            "tests/encoding/encodingInitializer.test.ts",
-            "tests/encoding/encodingMetadata.test.ts",
-            "tests/encoding/encodingResolver.test.ts",
-            "tests/encoding/encodingDetection.test.ts",
-            "tests/encoding/repairCandidates.test.ts",
-            "tests/encoding/engines/**/*.test.ts",
-            "tests/unicode/**/*.test.ts",
-        ],
+        include: ["tests/**/*.test.ts"],
     },
 });

@@ -1,5 +1,7 @@
 # C-bom-detection
 
+> 実装済み。現在の画面操作は `AdvancedToolsPanel`、状態管理は `useConverter()` が担います。
+
 ## 担当
 C担当（Application Logic / Integration）
 
@@ -16,3 +18,5 @@ BOM検出結果を変換・HEX・修復候補へ統合する。
 ## 完了条件
 - BOM検出だけで文字コードを変更しない。
 - 元バイト列と本文バイト列を区別する。
+
+修復候補生成時にはBOM後の本文バイト列でデコードし、元バイト列・HEXは保持します。
