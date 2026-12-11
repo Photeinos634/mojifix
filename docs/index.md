@@ -1,5 +1,7 @@
 # Documentation
 
+本一覧の開発ガイドは担当別の設計・運用ルール、引き継ぎとテスト報告は作成当時の履歴を含みます。現行の機能・API・実行結果はルートの [README](../README.md) とソースコードを基準にしてください。
+
 - [Project specification](./specification.md)
 - [System design](./design.md)
 - [Shared interfaces](./interfaces.md)
@@ -8,10 +10,13 @@
 - [Frontend development guide](./development/mvp/A-frontend.md)
 - [Encoding engine development guide](./development/mvp/B-encoding-engine.md)
 - [Application logic development guide](./development/mvp/C-application-logic.md)
-- MVP担当ガイド
-  - [A担当](./development/mvp/A-frontend.md)
-  - [B担当](./development/mvp/B-encoding-engine.md)
-  - [C担当](./development/mvp/C-application-logic.md)
+- 担当別引き継ぎ（履歴を含む）
+  - [B担当](./copilot/B-handoff.md)
+  - [C担当](./copilot/C-handoff.md)
+  - [C担当（Yuki実装分）](./copilot/C-yuki-handoff.md)
+- テスト報告（作成当時のスナップショット）
+  - [A担当 UIテスト報告](./test/A-test-20261201.md)
+  - [UIレイアウト変更・テスト報告](./test/ui-layout-20261202.md)
 - 追加機能: A担当
   - [文字コード自動判定](./development/A-auto-encoding-detection.md)
   - [複数修復候補](./development/A-multiple-repair-candidates.md)

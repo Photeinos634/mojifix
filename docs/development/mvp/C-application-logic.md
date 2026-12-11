@@ -1,5 +1,7 @@
 # Development Guide: C担当（Application Logic / Integration）
 
+> Converter、解析機能、補助機能は現在のトップページに統合済みです。
+
 ## 1. 担当概要
 
 C担当はMojiFixのアプリケーションロジックと各担当の実装統合を担当する。
@@ -12,7 +14,7 @@ C担当はMojiFixのアプリケーションロジックと各担当の実装統
 - エラー処理
 - React Hooks
 - Unicode・互換性解析サービスとの統合
-- A・B担当の実装統合
+- UIとEngineの実装統合
 
 ## 2. 担当ディレクトリ
 
@@ -81,12 +83,21 @@ const output = decodeBytes(
 ### 3.2 ConvertRequest
 
 ```ts
-export interface ConvertRequest {
-  input: string;
-  sourceEncoding: EncodingId;
-  targetEncoding: EncodingId;
-}
+type ConvertRequest =
+  | {
+      inputMode?: "text";
+      input: string;
+      sourceEncoding: EncodingId;
+      targetEncoding: EncodingId;
+    }
+  | {
+      inputMode: "hex";
+      hexInput: string;
+      targetEncoding: EncodingId;
+    };
 ```
+
+`inputMode`を省略した既存要求はテキスト入力として扱う。HEX要求はテキストに再エンコードせず、バイト列を変換先で直接デコードする。
 
 ### 3.3 ConvertResponse
 
@@ -264,3 +275,16 @@ A担当のUIに変換処理を直接実装させない。
 - [複数修復候補統合](../C-multiple-repair-candidates.md)
 - [BOM判定統合](../C-bom-detection.md)
 - [HEX入力統合](../C-hex-input-edit.md)
+
+これらの機能は現在実装済みです。HEX入力ではバイト列を直接変換先へ渡し、修復候補やBOM操作でも元バイト列を意図せず再エンコードしません。
+
+## 13. 現行の実行コマンド
+
+```bash
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
+
+テスト対象は `vitest.config.ts` に列挙されています。20個のテストファイルのうち16個が選択されるため、新しいテストを加えた場合は対象設定も確認してください。過去のテスト件数は作成当時の記録です。

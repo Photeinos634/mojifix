@@ -1,5 +1,7 @@
 # C-hex-input-edit
 
+> 実装済み。現行要求型と処理は `src/types/converter.ts` と `src/services/converterService.ts` を参照してください。
+
 ## 担当
 C担当（Application Logic / Integration）
 
@@ -20,3 +22,5 @@ C担当（Application Logic / Integration）
 ## 完了条件
 - 不正HEXを共通エラーへ変換する。
 - HEX表示と変換バイト列が一致する。
+
+`ConvertRequest` はテキスト／HEXの判別可能Unionです。`inputMode` を省略した既存テキスト要求も引き続き受け付けます。

@@ -1,5 +1,7 @@
 # Development Guide: B担当（Encoding Engine / Unicode）
 
+> 現行Engine、Registry、Unicode解析の開発ガイドです。追加機能は実装済みです。
+
 ## 1. 担当概要
 
 B担当はMojiFixの文字コード処理エンジンとUnicode解析機能を担当する。
@@ -50,13 +52,15 @@ src/
 
 日本語系文字コードを中心に利用する。
 
-初期対応候補：
+現行Registryで対応する文字コード：
 
 - UTF-8
-- Shift_JIS
+- Windows-31J（CP932）
 - EUC-JP
 - ISO-2022-JP
-- UTF-16系
+- UTF-16LE / UTF-16BE
+
+`Shift_JIS` は現行aliasでWindows-31Jへ解決し、独立したRegistry定義はありません。
 
 注意点：
 
@@ -68,9 +72,9 @@ src/
 
 ### 3.2 iconv-lite
 
-多言語・Windows・Macintosh系文字コードの処理に利用する。
+共通Encoding Engineアダプターとして登録されている。現行Registryの文字コード定義は `encoding-japanese` を指定しており、通常のResolver処理では選択されない。
 
-対応候補：
+ライブラリ自体の対応範囲（現行Registryでは未登録）：
 
 - Windows系コードページ
 - Macintosh系文字コード
@@ -243,3 +247,5 @@ C担当に以下を提供する。
 - [HEXバイト列処理](../B-hex-input-edit.md)
 
 判定・修復候補は推定であり、結果の正しさを確定表示しない。ライブラリ固有の例外と型をC担当へ漏らさず、共通インターフェースへ変換する。
+
+これらの機能は現在の画面とHookへ接続済みです。UTF-32 BOMは操作対象ですが、UTF-32の変換Engineは登録されていません。

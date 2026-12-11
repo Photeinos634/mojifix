@@ -1,5 +1,7 @@
 # B-hex-input-edit
 
+> 実装済み。現行APIは `src/lib/binary/hex.ts` と `src/services/converterService.ts` を参照してください。
+
 ## 担当
 B担当（Encoding Engine）
 
@@ -20,3 +22,5 @@ HEX文字列をバイト列へ変換し、エンジンへ安全に渡せるこ�
 ## 完了条件
 - 不正HEXをエンジンへ渡さない。
 - 生成バイト列が元HEXと一致する。
+
+現在、HEX入力は空白・タブ・改行を除去して検証し、変換先Engineへバイト列を直接渡します。

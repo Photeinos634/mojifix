@@ -1,5 +1,7 @@
 # A-auto-encoding-detection
 
+> 実装済み。これは現行画面の仕様を示すガイドです。
+
 ## 担当
 A担当（Frontend & UI）
 
@@ -21,6 +23,8 @@ A担当（Frontend & UI）
 
 ## 使用するインターフェース
 `EncodingDetectionResult` と `EncodingDetectionCandidate` をC担当から受け取る。
+
+現在は `AdvancedToolsPanel` が `useConverter()` 経由で候補を表示・選択する。判定APIは `src/lib/encoding/encodingDetection.ts` の `detectEncoding(bytes)`。
 
 ## 完了条件
 - 複数候補を選択できる。

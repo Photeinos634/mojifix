@@ -2,7 +2,7 @@
 
 ## 1. 目的
 
-本書では、A・B・Cの各担当が独立して開発するための共通インターフェースを定義する。
+本書では、MojiFixの共通型・公開APIと担当間の境界を定義する。下記は現行実装を基準とする。
 
 各担当は本書に定義された型・関数の仕様を守る。
 
@@ -27,14 +27,14 @@ export type NormalizationForm =
 
 ```ts
 "UTF-8"
-"SHIFT_JIS"
 "WINDOWS-31J"
 "EUC-JP"
 "ISO-2022-JP"
 "UTF-16LE"
 "UTF-16BE"
-"MACINTOSH"
 ```
+
+`Shift_JIS` は現行のWindows-31J aliasであり、独立したRegistry IDではない。UTF-32はBOM操作で扱うが、Encoding Registryには登録されていない。
 
 ## 3. Encoding Engine
 
@@ -114,12 +114,23 @@ resolveEncodingEngine(
 ### 4.1 ConvertRequest
 
 ```ts
-export interface ConvertRequest {
+export interface TextConvertRequest {
+  inputMode?: "text";
   input: string;
   sourceEncoding: EncodingId;
   targetEncoding: EncodingId;
 }
+
+export interface HexConvertRequest {
+  inputMode: "hex";
+  hexInput: string;
+  targetEncoding: EncodingId;
+}
+
+export type ConvertRequest = TextConvertRequest | HexConvertRequest;
 ```
+
+`inputMode`を省略した要求はテキスト入力として扱う。HEX要求はバイト列を直接変換先文字コードでデコードし、テキストへ再エンコードしない。
 
 ### 4.2 ConversionError
 
@@ -159,32 +170,7 @@ export interface ConvertResponse {
 }
 ```
 
-### 4.6 入力モード拡張案
-
-テキスト入力とHEX入力を共通インターフェースで扱う場合は、既存の変換処理を壊さない形で以下の判別可能Unionを使用する。
-
-```ts
-export interface TextConvertRequest {
-  inputMode: "text";
-  input: string;
-  sourceEncoding: EncodingId;
-  targetEncoding: EncodingId;
-}
-
-export interface HexConvertRequest {
-  inputMode: "hex";
-  hexInput: string;
-  targetEncoding: EncodingId;
-}
-
-export type ConvertRequest =
-  | TextConvertRequest
-  | HexConvertRequest;
-```
-
-実装時はこの形式への移行をA・B・Cの合意で行う。移行までは既存の `ConvertRequest` を維持してもよいが、HEX専用APIを独立させる場合は本節と関係テストを更新する。
-
-### 4.7 文字コード自動判定
+### 4.5 文字コード自動判定
 
 ```ts
 export interface EncodingDetectionCandidate {
@@ -203,15 +189,11 @@ export interface EncodingDetectionResult {
 detectEncoding(
   bytes: Uint8Array
 ): EncodingDetectionResult;
-
-detectEncodingFromHex(
-  hex: string
-): EncodingDetectionResult;
 ```
 
-自動判定は推定である。候補を自動選択しても元のユーザー選択を黙って上書きしない。
+自動判定は `src/lib/encoding/encodingDetection.ts` の `detectEncoding(bytes)` を使用する。HEXから判定する場合は、先に `hexToBytes()` で検証・変換する。自動判定は推定であり、ユーザーの選択を黙って上書きしない。
 
-### 4.8 複数修復候補
+### 4.6 複数修復候補
 
 ```ts
 export interface RepairCandidate {
@@ -238,7 +220,7 @@ suggestRepairCandidates(
 
 候補は実際のデコード結果に基づく。修復候補のスコアは候補間の相対的な推定であり、文字化け解消を保証しない。
 
-### 4.9 BOM判定結果
+### 4.7 BOM判定結果
 
 既存の `detectBOM` を維持し、画面・候補提示へ渡すBOM情報は以下を使用する。
 
@@ -257,24 +239,22 @@ analyzeBOM(
 
 `contentBytes` と元のバイト列は別配列として扱い、元配列を破壊しない。
 
-### 4.5 converterService
+### 4.8 converterService
 
 ```ts
 convert(
   request: ConvertRequest
 ): ConvertResponse;
+
+convertFromHex(
+  hex: string,
+  targetEncoding: EncodingId
+): ConvertResponse;
 ```
 
 処理順序：
 
-1. 入力・文字コードIDを検証する。
-2. 変換元エンジンを解決する。
-3. 入力文字列を変換元文字コードでエンコードする。
-4. 生成されたバイト列を保持する。
-5. HEXに変換する。
-6. 変換先エンジンを解決する。
-7. 同じバイト列を変換先文字コードでデコードする。
-8. 結果を返す。
+テキスト要求は変換元でエンコードした同じバイト列をHEX化し、変換先でデコードする。HEX要求と `convertFromHex()` はHEXから作ったバイト列を直接デコードする。失敗時は部分結果を成功として返さない。
 
 同期処理として実装できないライブラリを採用する場合は、Promiseを返す非同期APIへ変更し、A・B・Cで合意する。
 
@@ -293,6 +273,7 @@ hexToBytes(
 ```
 
 `hexToBytes` は不正な入力を受け取った場合にエラーを返す。
+現在は大文字・小文字と空白・タブ・改行を許容し、表示は大文字・スペース区切りとする。
 
 ### 5.2 BOM
 
@@ -311,6 +292,14 @@ export interface BOMInfo {
 
 BOMの付与・除去関数も必要に応じて実装する。
 
+```ts
+addBOM(bytes: Uint8Array, encoding: EncodingId): Uint8Array;
+removeBOM(bytes: Uint8Array): Uint8Array;
+analyzeBOM(bytes: Uint8Array): BOMAnalysis;
+```
+
+`BOMInfo` と `BOMAnalysis` は `src/lib/binary/bom.ts` で定義する。入力配列を破壊せず、UTF-32はBOM操作だけをサポートする。
+
 ### 5.3 改行コード
 
 ```ts
@@ -325,7 +314,7 @@ detectNewline(
 ): NewlineType;
 ```
 
-混在する改行コードを扱う場合は、単一の種類を返すだけでなく、出現数を返すAPIへ拡張する。
+現行実装では `countNewlines(text)` がCRLF/LF/CRの件数を返し、`convertNewlines(text, target)` が改行を変換する。`detectNewline()` は最初に出現した改行種別を返す。
 
 ## 6. Unicode
 
@@ -344,10 +333,11 @@ normalizeText(
 export interface CodePointInfo {
   character: string;
   codePoint: number;
-  codePointHex: string;
+  hex: string;
+  index: number;
 }
 
-getCodePoints(
+analyzeCodePoints(
   text: string
 ): CodePointInfo[];
 ```
@@ -413,6 +403,11 @@ export interface CompatibilityResult {
 const {
   input,
   setInput,
+  inputMode,
+  setInputMode,
+  hexInput,
+  setHexInput,
+  hexValidation,
 
   sourceEncoding,
   setSourceEncoding,
@@ -422,6 +417,9 @@ const {
 
   result,
   isConverting,
+  detection,
+  repair,
+  bomAnalysis,
 
   encodings,
 
@@ -437,9 +435,11 @@ const {
 - 変換結果の保持
 - リセット
 
+`useConverter()` はさらに判定・修復候補の実行と選択、BOM検出・操作用の状態と関数を返す。詳細は `src/hooks/useConverter.ts` を参照する。
+
 ### 8.2 useAnalyzer
 
-Unicode解析・互換性解析の結果と状態を管理する。
+Unicode解析・互換性解析、正規化、改行変換の結果と状態を管理する。画面からは `analyze`、`normalize`、`convertNewline` を利用する。
 
 ### 8.3 useClipboard
 
@@ -462,7 +462,7 @@ A担当は以下のコンポーネントを実装する。
 | CompatibilityReport | 互換性レポート |
 | ByteInspector | バイト列解析 |
 
-UIは文字コードライブラリを直接importしない。
+これらのコンポーネントは現行画面に接続されている。UIは文字コードライブラリを直接importせず、HookとServiceを利用する。
 
 ## 10. インターフェース変更ルール
 

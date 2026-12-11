@@ -1,5 +1,7 @@
 # B-auto-encoding-detection
 
+> 実装済み。APIと実際の動作は `src/lib/encoding/encodingDetection.ts` を基準にしてください。
+
 ## 担当
 B担当（Encoding Engine）
 
@@ -26,3 +28,5 @@ B担当（Encoding Engine）
 - ASCIIなど情報量が少ない入力でも曖昧性を保持する。
 - 判定によって元バイト列を変更しない。
 - Registry外の文字コードを候補へ含めない。
+
+現行公開APIは `detectEncoding(bytes)`。HEX入力の場合、呼び出し側で `hexToBytes()` を実行する。BOMを検出しても、その文字コードがRegistryに未登録なら候補にはしない。

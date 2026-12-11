@@ -1,5 +1,7 @@
 # C-multiple-repair-candidates
 
+> 実装済み。現在のHook統合は `src/hooks/useConverter.ts` を参照してください。
+
 ## 担当
 C担当（Application Logic / Integration）
 
@@ -20,3 +22,5 @@ C担当（Application Logic / Integration）
 ## 完了条件
 - 候補選択で元バイト列を再エンコードしない。
 - 候補のHEXが元バイト列と一致する。
+
+候補生成は `suggestRepairCandidates(bytes)` を使用します。テキストモードでは変換元で生成したバイト列、HEXモードでは入力から復元したバイト列を渡します。

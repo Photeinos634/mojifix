@@ -1,5 +1,7 @@
 # A-multiple-repair-candidates
 
+> 実装済み。これは現行画面の仕様を示すガイドです。
+
 ## 担当
 A担当（Frontend / UI）
 
@@ -14,6 +16,8 @@ A担当（Frontend / UI）
 
 ## 使用インターフェース
 `RepairResponse` と `RepairCandidate`
+
+現在は `AdvancedToolsPanel` が候補を表示し、選択を `useConverter()` に渡して結果へ反映する。
 
 ## 完了条件
 - 重複候補を統合する。
