@@ -25,7 +25,10 @@ export class EncodingJapaneseEngine implements EncodingEngine {
     }
 
     supports(encoding: EncodingId, operation: "encode" | "decode"): boolean {
-        return this.getLibraryEncoding(encoding) !== undefined;
+        return (
+            (operation === "encode" || operation === "decode") &&
+            this.getLibraryEncoding(encoding) !== undefined
+        );
     }
 
     encode(text: string, encoding: EncodingId): Uint8Array {
@@ -50,6 +53,10 @@ export class EncodingJapaneseEngine implements EncodingEngine {
 
         if (!sourceEncoding) {
             throw new Error(`Unsupported encoding: ${encoding}`);
+        }
+
+        if (sourceEncoding === "UTF8") {
+            return new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
         }
 
         return Encoding.convert(bytes, {

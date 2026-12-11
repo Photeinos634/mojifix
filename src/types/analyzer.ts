@@ -3,6 +3,7 @@ import type { CompatibilityInfo } from "@/lib/unicode/compatibility";
 import type { SurrogateInfo } from "@/lib/unicode/surrogate";
 import type { VariationSelectorInfo } from "@/lib/unicode/variationSelector";
 import type { NewlineType } from "@/lib/binary/newline";
+import type { NewlineCounts } from "@/lib/binary/newline";
 
 export interface AnalyzerResult {
     original: string;
@@ -11,4 +12,5 @@ export interface AnalyzerResult {
     variationSelectors: VariationSelectorInfo[];
     surrogates: SurrogateInfo[];
     newline: NewlineType;
+    newlineCounts: NewlineCounts;
 }

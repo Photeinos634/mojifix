@@ -1,5 +1,7 @@
 # C担当 引継ぎ（Yuki実装分）
 
+> Issue #10に対する当時の実装記録です。文書作成時点の「未完了」項目はその後実装されています。現状のAPIと統合状態は [README](../../README.md)、[設計書](../design.md)、ソースコードを参照してください。
+
 ## 1. 概要
 
 Issue #10 に対して、C担当（Application Logic / Integration）の統合基盤を実装した。
@@ -140,7 +142,7 @@ Vitest実行時の設定ローダー警告はあるが、テスト失敗はな�
 - 判定候補・修復候補・BOM状態の無効化
 - 候補選択時の文字コードと出力保持
 
-### 未完了
+### 作成時点の未完了項目（現在は実装済み）
 
 次の処理はB担当の公開APIに依存する。
 
@@ -157,22 +159,16 @@ detectEncodingFromHex(hex);
 suggestRepairCandidates(bytes, targetEncodings);
 ```
 
-現在のリポジトリにはこれらの関数が存在しない。
+これらのAPIは現在 `src/lib/encoding/encodingDetection.ts` と `src/lib/encoding/repairCandidates.ts` に実装され、Hookおよび画面に接続されている。HEX判定は `detectEncodingFromHex()` ではなく、`hexToBytes()` で変換したバイト列を `detectEncoding()` に渡す。
 
 C担当側で独自の判定アルゴリズムを実装すると、B担当のEncoding Engine・Registry・Resolverと責務が重複するため実施していない。
 
-## 7. 次担当者への引継ぎ
+## 7. 後続統合で完了した項目
 
-1. `detectEncoding()` を利用して判定候補を生成する。
-2. `detectEncodingFromHex()` を利用してHEX入力の判定候補を生成する。
-3. 判定候補を `detectionResult`へ保持する。
-4. 候補選択時は明示的な操作でのみ文字コードを更新する。
-5. `suggestRepairCandidates()`で修復候補を生成する。
-6. テキストモードでは変換元で生成したバイト列を候補生成へ渡す。
-7. HEXモードでは `hexToBytes()`で生成したバイト列を候補生成へ渡す。
-8. BOMがある場合は本文バイト列と本文オフセットを候補生成へ反映する。
-9. 候補生成中は古い候補をクリアする。
-10. 判定失敗・修復候補失敗・BOM操作失敗を共通エラーへ変換する。
-11. 候補選択時に元バイト列を再エンコードしないことをテストする。
+- `detectEncoding()` と `suggestRepairCandidates()` をHookから呼び出す。
+- テキスト／HEX入力モードそれぞれから対象バイト列を生成する。
+- 候補選択は明示操作に限定し、元バイト列を再エンコードしない。
+- BOM操作と判定・修復結果を画面へ表示する。
+- HEX検証と失敗状態をUIへ表示する。
 
 共通インターフェースを変更する場合は、`docs/interfaces.md` の更新とA・B担当との合意が必要。

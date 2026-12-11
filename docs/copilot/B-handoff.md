@@ -1,5 +1,7 @@
 ﻿# B担当(新美)引き渡し用資料：文字コード処理・Unicode解析
 
+> 履歴資料です。実装当時の担当引き継ぎを含みます。現行の統合状態と検証値はルートREADMEおよびソースコードを基準にしてください。以下のAPI説明は現在も有効ですが、作業ブランチ・Pull Request・件数は当時の記録です。
+
 ## 1. 担当概要
 
 B担当はMojiFixの文字コード処理エンジンとUnicode解析機能を実装した。
@@ -14,7 +16,7 @@ B担当はMojiFixの文字コード処理エンジンとUnicode解析機能を�
 - BOM検出・解析・追加・削除
 - HEX入力からの直接デコード
 
-### 最新の検証結果
+### この引き継ぎ作成時の検証結果（履歴）
 
 - Vitest：16ファイル、113テスト成功
 - Next.js production build：成功
@@ -395,17 +397,24 @@ convertFromHex(
 ): ConvertResponse
 ```
 
-### 通常のテキスト変換
+### 現行の変換要求
 
 ```ts
-export interface ConvertRequest {
-    input: string;
-    sourceEncoding: EncodingId;
-    targetEncoding: EncodingId;
-}
+type ConvertRequest =
+    | {
+          inputMode?: "text";
+          input: string;
+          sourceEncoding: EncodingId;
+          targetEncoding: EncodingId;
+      }
+    | {
+          inputMode: "hex";
+          hexInput: string;
+          targetEncoding: EncodingId;
+      };
 ```
 
-通常のテキスト変換では、指定された変換元文字コードで入力をエンコードし、生成したバイト列を変換先文字コードでデコードする。
+テキスト要求では指定された変換元文字コードで入力をエンコードし、生成したバイト列を変換先文字コードでデコードする。HEX要求では、入力バイト列を変換先で直接デコードする。
 
 ### HEX変換
 
@@ -511,7 +520,7 @@ tests/
 vitest.config.ts
 ```
 
-## 15. テスト・ビルド
+## 15. テスト・ビルド（作成当時の記録）
 
 最終確認結果：
 
@@ -563,13 +572,9 @@ Pull Request：
 
 作成済み。レビュー・マージ状況はGitHub上で確認すること。
 
-## 17. 今後の確認事項
+## 17. 現在の統合状況
 
-- A・C担当との統合テスト
-- 自動判定候補と画面表示の接続
-- 修復候補選択と変換要求の接続
-- HEX入力モードとServiceの接続
-- BOM操作と画面表示の接続
-- 統合後の全テスト・本番ビルド確認
+- 自動判定、修復候補、HEX入力、BOM操作は現在の画面とHookへ接続済み。
+- 統合後の検証は追加変更ごとに実行し、現在のコマンドと結果はルートREADMEを参照する。
 
-この資料はB担当の実装範囲を説明するものであり、A・C担当側の画面・Hookへの接続完了を意味するものではない。
+この資料はB担当の実装範囲を説明する履歴資料であり、作成時点の記載を現在の統合状況として扱わない。

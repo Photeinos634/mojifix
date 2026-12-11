@@ -45,9 +45,8 @@ export function checkCompatibility(
             warnings: [],
             errors: [{
                 code: "COMPATIBILITY_CHECK_FAILED",
-                message: error instanceof Error
-                    ? error.message
-                    : "この設定で文字列を処理できませんでした。",
+                message: "文字コード変換に対応していない文字を含むなど、この設定では処理できませんでした。",
+                details: error instanceof Error ? error.message : String(error),
             }],
         };
     }

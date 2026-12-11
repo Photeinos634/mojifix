@@ -1,5 +1,7 @@
 # B-bom-detection
 
+> 実装済み。現行APIは `src/lib/binary/bom.ts` を参照してください。
+
 ## 担当
 B担当（Encoding Engine）
 
@@ -19,3 +21,5 @@ UTF-8/16/32のBOMを検出し、本文バイト列と分離する。
 - 全BOM種別をテストする。
 - 本文開始位置を正しく返す。
 - 元配列を破壊しない。
+
+UTF-32はBOM操作に対応しますが、現在のEncoding RegistryにはUTF-32のエンコード・デコードEngineはありません。

@@ -4,7 +4,7 @@
 
 MojiFixはNext.js App Routerを使用するブラウザー内動作の文字コード解析アプリケーションである。Static Exportで配布し、入力文字列を変換サーバーへ送信しない。
 
-現在のトップページは文字コードの再解釈、HEX表示、変換結果とHEXのコピーを提供する。Unicode・互換性解析はService/Hookまで実装されているが、現在のトップページには接続されていない。
+現在のトップページは文字コードの再解釈、HEX表示、変換結果とHEXのコピーを提供する。HEX入力、文字コード自動判定、修復候補、BOM操作も画面から利用できる。Unicode解析、正規化、改行変換、および代表的なプラットフォーム設定例との互換性比較も画面に接続されている。
 
 ## 2. 技術構成
 
@@ -27,7 +27,7 @@ src/
 │   ├── page.tsx                 # useConverter / useClipboardを接続
 │   └── globals.css
 ├── components/
-│   ├── analyzer/                # 解析UIの雛形を含む
+│   ├── analyzer/                # 解析・判定・修復・BOM UI
 │   ├── converter/               # 文字コード選択・結果・HEX UI
 │   ├── editor/                  # 入力・出力UI
 │   ├── layout/
@@ -57,7 +57,7 @@ tests/
 └── unicode/
 ```
 
-ディレクトリやUIコンポーネントの雛形があることは、機能が画面から利用可能であることを意味しない。現時点で動作する画面機能と内部モジュールの区別は [README.md](../README.md) と [C担当引き継ぎ](./copilot/C-handoff.md) を参照する。
+`page.tsx` は変換、Advanced Tools、Unicode・互換性解析の各パネルを接続する。画面の実装は存在するが、自動テストは主にロジック層を対象としており、UIコンポーネントの自動テストを含まない。
 
 ## 4. モジュール設計
 
@@ -71,7 +71,7 @@ tests/
 
 登録文字コードはUTF-8、Windows-31J（CP932）、EUC-JP、ISO-2022-JP、UTF-16LE、UTF-16BE。現状の別名定義では `Shift_JIS` はWindows-31Jへ解決する。厳密なShift_JISとのマッピング差に注意する。
 
-文字コード自動判定と複数修復候補は、既存のEngine・Registry・Resolverを利用して実装する。判定モジュールはライブラリ固有の型を公開せず、バイト列、登録済み文字コード、候補スコアの共通型へ集約する。
+文字コード自動判定と複数修復候補は、既存のEngine・Registry・Resolverを利用する。判定対象はテキスト入力から生成したバイト列、またはHEX入力のバイト列である。候補の信頼度は推定値であり、正解を保証しない。
 
 BOM判定は `lib/binary/bom.ts` を共通基盤とする。長いBOMを先に判定し、UTF-32LE/BEとUTF-16LE/BEの接頭辞を区別する。判定結果はバイト列を破壊せず返す。
 
@@ -83,11 +83,11 @@ BOM判定は `lib/binary/bom.ts` を共通基盤とする。長いBOMを先に�
 
 `useClipboard()` はブラウザーのClipboard APIを利用し、未対応・拒否などの失敗状態を呼び出し側に返す。`useAnalyzer()` は `analyzerService` の結果を状態管理する。
 
-追加機能の統合位置は次の通り。
+追加機能の現在の統合位置は次の通り。
 
-- `C` は入力モード、HEX入力、候補選択、判定結果の状態とService呼び出しを管理する。
-- `B` は候補となる文字コードでのデコード、判定スコア、BOM候補、Engine能力の確認を提供する。
-- `A` は判定候補・修復候補・BOM情報・HEXエディタを表示し、ユーザー操作をCのHookへ渡す。
+- `useConverter` は入力モード、HEX入力、候補選択、判定結果、BOM操作の状態を管理する。
+- `encodingDetection` と `repairCandidates` は候補生成を担う。
+- `AdvancedToolsPanel` は判定候補・修復候補・BOM情報・HEXエディタを表示し、操作をHookへ渡す。
 
 既存のテキスト変換を壊さないため、変換入力はテキストモードとHEXモードを明確に分離する。HEXモードでは `hexToBytes()` を通して生成したバイト列を変換先へ渡すか、テキストエンコードの代わりにバイト列を直接デコードする。通常モードは従来の「テキストを変換元でエンコード→同じバイト列を変換先でデコード」を維持する。
 
@@ -102,9 +102,9 @@ BOM判定は `lib/binary/bom.ts` を共通基盤とする。長いBOMを先に�
 
 ### 4.4 UI
 
-`app/page.tsx` は `useConverter()` と `useClipboard()` を利用し、入力、選択、変換、結果、HEX表示、コピーを接続する。文字コード一覧はUIにハードコードせずRegistryのmetadataから取得する。
+`app/page.tsx` は `useConverter()` と `useClipboard()` を利用し、入力、選択、変換、結果、HEX表示、コピー、自動判定、修復候補、BOM操作を接続する。文字コード一覧はUIにハードコードせずRegistryのmetadataから取得する。
 
-解析用Service/Hookは存在するが、Unicode・互換性解析画面は現時点で実装済みの画面機能に含まれない。
+`AnalysisPanel` は `useAnalyzer()` とAnalyzer/Compatibility Serviceを利用し、コードポイント・互換文字・異体字セレクタ・サロゲート・改行・正規化・設定例比較を表示する。`AdvancedToolsPanel` は追加機能の状態とユーザー操作を表示し、エンコード・デコード処理そのものはHook/Serviceへ委譲する。
 
 ## 5. データフロー
 
@@ -126,7 +126,17 @@ ConversionResult / HexViewer
 
 基本処理では、元エンコードのバイト列を変換先デコードに直接渡す。変換元文字コードでの中間デコードや、変換先への再エンコードを挟まない。
 
-追加機能の概念データフロー：
+HEX入力のデータフロー：
+
+```text
+HEX入力
+  ↓
+hexToBytes + 入力検証
+  ↓
+同じバイト列をHEX表示・変換先デコードへ渡す
+```
+
+判定・修復・BOM機能のデータフロー：
 
 ```text
 テキスト入力またはHEX入力
@@ -149,18 +159,17 @@ C: 選択をConvertRequestへ反映
 - `npm run dev`：開発サーバー
 - `npm run typecheck`：TypeScript型チェック
 - `npm run lint`：ESLint
-- `npx vitest run`：Vitestテスト。対象ファイルは `vitest.config.ts` で指定
+- `npm test`：Vitestテスト。対象ファイルは `vitest.config.ts` で指定
 - `npm run build`：Next.js Static Exportのビルド
 
 変換エンジンごとに変換不能文字・不正バイト列の挙動が異なり得る。表示上の成功だけでなく、実バイト列と各Engineのテストを基準に対応可否を確認する。
 
-## 7. 制約・次の作業候補
+## 7. 現在の制約・今後の候補
 
-- Unicode解析Hook/Serviceと既存の解析UIを接続し、利用可能な解析画面を作る。
-- Compatibility Serviceの設定や比較結果を画面へ表示する。
-- Engineのフォールバック・置換挙動と「エンコード不能文字をエラーにする」仕様をエンジン単位で検証する。
-- `Shift_JIS` とWindows-31Jを同一視しない方針について、共有仕様とRegistry aliasの合意を取る。
-- BOM検出はUTF-32も扱うが、UTF-32のエンコード/デコードは現在のEncoding Registryの範囲外。
-- 文字コード自動判定はヒューリスティックであり、確定判定APIとして扱わない。
-- 複数修復候補はスコアと根拠を返し、候補の正しさを保証しない。
-- HEX入力モードの共通インターフェースと編集時の部分的な入力状態は実装時にテストする。
+- Unicode解析Hook/Service、Compatibility Service、関連UIは接続済み。
+- BOM helperはUTF-32も検出・操作するが、UTF-32のエンコード/デコードは現在のEncoding Registryの範囲外。
+- `Shift_JIS` は現行aliasでWindows-31Jへ解決する。厳密なShift_JISマッピングは未対応。
+- 文字コード自動判定・複数修復候補はヒューリスティックであり、正解を保証しない。
+- Encoding Engineごとの変換不能文字・不正バイト列の挙動を継続してテストする。
+- Vitest設定ではテストファイル20個のうち16個が選択される。未選択ファイルも含むテスト範囲の整理が今後の候補。
+- ファイル読み込み、Registry外文字コード、OSの実動作取得、通常のトランスコードは現行機能に含まれない。

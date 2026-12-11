@@ -1,5 +1,7 @@
 # Development Guide: A担当（Frontend / UI）
 
+> 担当範囲のガイドです。記載したMVP・追加機能は現在のトップページに接続済みです。
+
 ## 1. 担当概要
 
 A担当はMojiFixの画面設計・UIコンポーネント・ユーザー操作を担当する。
@@ -143,11 +145,11 @@ HEX表示は文字列として再処理せず、受け取ったバイト列の�
 ## 8. 担当外の変更
 文字コード処理、Unicode解析、共通インターフェースを変更する場合は、B・C担当と相談する。
 
-## 9. 追加機能仕様
+## 9. 現在の追加機能UI
 
 - [文字コード自動判定UI](../A-auto-encoding-detection.md)
 - [複数修復候補UI](../A-multiple-repair-candidates.md)
 - [BOM判定UI](../A-bom-detection.md)
 - [HEX入力・HEX編集UI](../A-hex-input-edit.md)
 
-A担当は判定・修復・BOM処理を直接実装せず、C担当のHookまたはServiceレスポンスを表示する。
+A担当は判定・修復・BOM処理を直接実装せず、`useConverter()` が返す状態と操作を表示する。Unicode・互換性解析は `AnalysisPanel` と `useAnalyzer()` を通じて利用する。新たな作業では画面上の現状を確認し、古い担当別引き継ぎの状態記述を根拠にしない。

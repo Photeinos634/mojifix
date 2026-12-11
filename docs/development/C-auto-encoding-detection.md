@@ -1,5 +1,7 @@
 # C-auto-encoding-detection
 
+> 実装済み。現行統合は `src/hooks/useConverter.ts` と `src/app/page.tsx` を参照してください。
+
 ## 担当
 C担当（Application Logic / Integration）
 
@@ -21,3 +23,5 @@ C担当（Application Logic / Integration）
 ## 完了条件
 - 不正HEXは判定前に共通エラーへ変換する。
 - 判定候補が変換処理の成功フラグへ混入しない。
+
+判定関数は `detectEncoding(bytes)` です。`detectEncodingFromHex()` は提供されていません。HEX入力は `hexToBytes()` 後に共通の判定処理へ渡します。

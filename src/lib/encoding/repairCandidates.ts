@@ -214,11 +214,16 @@ function calculateConfidence(text: string): number {
             (code >= 0x3400 && code <= 0x9fff)
         );
     }).length;
+    const kanaCount = characters.filter((character) => {
+        const code = character.codePointAt(0)!;
+        return (code >= 0x3040 && code <= 0x30ff);
+    }).length;
 
     const score =
         0.65 +
         (1 - controlCount / total) * 0.15 +
         (japaneseCount / total) * 0.2 -
+        (japaneseCount > 0 && kanaCount === 0 ? 0.25 : 0) -
         (replacementCount / total) * 0.8;
 
     return Math.max(0, Math.min(1, Number(score.toFixed(3))));

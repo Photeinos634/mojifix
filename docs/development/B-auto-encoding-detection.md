@@ -1,5 +1,7 @@
 # B-auto-encoding-detection
 
+> 実装済み。APIと実際の動作は `src/lib/encoding/encodingDetection.ts` を基準にしてください。
+
 ## 担当
 B担当（Encoding Engine）
 
@@ -17,7 +19,7 @@ B担当（Encoding Engine）
 - UTF-8妥当性、バイト範囲、日本語文字コード制約を根拠にする。
 - 候補ごとの信頼度と根拠を返す。
 - ライブラリ例外を共通エラーへ変換する。
-- 判定不能時は空候補と低信頼フラグを返す。
+- 判定根拠がない場合は空候補を返す。複数の根拠が曖昧な場合は、候補を信頼度順に返し、低信頼フラグと警告を付ける。
 
 ## 公開API案
 `detectEncoding(bytes: Uint8Array): EncodingDetectionResult`
@@ -26,3 +28,5 @@ B担当（Encoding Engine）
 - ASCIIなど情報量が少ない入力でも曖昧性を保持する。
 - 判定によって元バイト列を変更しない。
 - Registry外の文字コードを候補へ含めない。
+
+現行公開APIは `detectEncoding(bytes)`。HEX入力の場合、呼び出し側で `hexToBytes()` を実行する。BOMを検出しても、その文字コードがRegistryに未登録なら候補にはしない。
