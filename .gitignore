@@ -2,21 +2,29 @@
 node_modules/
 .pnp*
 
+# テスト出力
+/coverage/
+
 # Next.js のビルド出力
 /.next/
 /out/
 /build
 
 # 環境変数ファイル
-.env
-.env*.local
+.env*
+!.env.example
 
 # キャッシュやログ
 *.log
 .eslintcache
 *.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
 # その他（OS固有ファイル、Vercelなど）
 .DS_Store
 .vercel
 next-env.d.ts
+*.pem
